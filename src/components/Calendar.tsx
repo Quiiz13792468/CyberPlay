@@ -58,6 +58,9 @@ export default function Calendar({
         </div>
       </div>
 
+      {/* PC에서 한 칸이 최소 120px이 되도록, 좁은 창에서는 달력만 가로 스크롤 */}
+      <div className="overflow-x-auto">
+        <div className="sm:min-w-[840px]">
       {/* 요일 헤더 */}
       <div className="grid grid-cols-7 border-b border-slate-200 pb-1 text-center text-base font-semibold text-slate-500">
         {WEEKDAYS.map((d, i) => (
@@ -134,6 +137,8 @@ export default function Calendar({
             </div>
           );
         })}
+      </div>
+        </div>
       </div>
     </div>
   );

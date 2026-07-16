@@ -93,7 +93,7 @@ export default function PlannerPage() {
   };
 
   return (
-    <div className="mx-auto min-h-dvh max-w-6xl px-3 pb-10 sm:px-6">
+    <div className="mx-auto min-h-dvh max-w-7xl px-3 pb-10 sm:px-6">
       {/* 헤더 */}
       <header className="flex items-center justify-between py-4">
         <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">🎮 CyberPlay</h1>
