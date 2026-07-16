@@ -1,0 +1,159 @@
+{
+  "version": "2.0",
+  "lastUpdated": "2026-07-16T05:37:06.921Z",
+  "activeFeatures": [
+    "game-planner",
+    "CyberPlay",
+    "features"
+  ],
+  "primaryFeature": "game-planner",
+  "features": {
+    "game-planner": {
+      "phase": "do",
+      "startedAt": "2026-07-16T05:30:00.000Z",
+      "documents": {
+        "plan": "docs/01-plan/features/game-planner.plan.md",
+        "design": "docs/02-design/features/game-planner.design.md"
+      }
+    },
+    "CyberPlay": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-07-16T05:34:08.555Z",
+        "lastUpdated": "2026-07-16T05:37:06.921Z"
+      },
+      "lastFile": "D:\\PJW\\수련\\CyberPlay\\src\\app\\page.tsx"
+    },
+    "features": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-07-16T05:34:44.875Z",
+        "lastUpdated": "2026-07-16T05:34:56.505Z"
+      },
+      "lastFile": "D:\\PJW\\수련\\CyberPlay\\src\\features\\useEvents.ts"
+    }
+  },
+  "pipeline": {
+    "currentPhase": 1,
+    "level": "Dynamic",
+    "phaseHistory": []
+  },
+  "session": {
+    "startedAt": "2026-07-16T05:16:46.419Z",
+    "onboardingCompleted": true,
+    "lastActivity": "2026-07-16T05:37:06.921Z"
+  },
+  "history": [
+    {
+      "timestamp": "2026-07-16T05:30:00.000Z",
+      "feature": "game-planner",
+      "action": "plan_created"
+    },
+    {
+      "timestamp": "2026-07-16T05:34:08.555Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:34:24.277Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:34:26.701Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:34:33.964Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:34:44.875Z",
+      "feature": "features",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:34:50.239Z",
+      "feature": "features",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:34:56.506Z",
+      "feature": "features",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:35:13.944Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:35:19.950Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:35:23.884Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:35:50.177Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:35:54.962Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:36:24.916Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:36:29.309Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:36:46.207Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T05:37:06.921Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    }
+  ]
+}
