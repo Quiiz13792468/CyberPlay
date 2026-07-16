@@ -7,6 +7,7 @@ import Calendar from "@/components/Calendar";
 import DayDetail from "@/components/DayDetail";
 import EventModal from "@/components/EventModal";
 import GameFilter from "@/components/GameFilter";
+import MemberListModal from "@/components/MemberListModal";
 import NicknameGate from "@/components/NicknameGate";
 import SetupNotice from "@/components/SetupNotice";
 import { useEvents } from "@/features/useEvents";
@@ -32,6 +33,7 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
   const [group, setGroup] = useState<Group | null | "loading">("loading");
   const [membership, setMembership] = useState<"loading" | "member" | "none">("loading");
   const [copied, setCopied] = useState(false);
+  const [showMembers, setShowMembers] = useState(false);
 
   const { member, loaded, register, logout } = useMember();
   const { games, addGame } = useGames(membership === "member" ? groupId : null);
@@ -171,6 +173,14 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
+            onClick={() => setShowMembers(true)}
+            className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+            title="멤버 목록"
+          >
+            👥 멤버
+          </button>
+          <button
+            type="button"
             onClick={copyInviteLink}
             className="rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-600 transition hover:bg-indigo-100"
             title="초대 링크 복사"
@@ -233,6 +243,16 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
       <div className="mt-6">
         <AdSlot />
       </div>
+
+      {/* 멤버 목록 모달 */}
+      {showMembers && (
+        <MemberListModal
+          groupId={group.id}
+          groupName={group.name}
+          myMemberId={member.id}
+          onClose={() => setShowMembers(false)}
+        />
+      )}
 
       {/* 등록/수정 모달 */}
       {modal && (
