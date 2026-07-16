@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { hashPin, isValidPin } from "@/lib/pin";
 import { supabase } from "@/lib/supabase";
 import type { Member } from "@/types/planner";
 
@@ -23,22 +24,36 @@ export function useMember() {
     setLoaded(true);
   }, []);
 
-  const register = useCallback(async (name: string): Promise<Member> => {
+  const register = useCallback(async (name: string, pin: string): Promise<Member> => {
     if (!supabase) throw new Error("Supabase가 설정되지 않았습니다.");
     const trimmed = name.trim();
+    if (!isValidPin(pin)) throw new Error("비밀번호는 숫자 4자리여야 해요.");
+    const hash = await hashPin(trimmed, pin);
 
     const { data: existing, error: selectError } = await supabase
       .from("members")
-      .select("id, name")
+      .select("id, name, pin_hash")
       .eq("name", trimmed)
       .maybeSingle();
     if (selectError) throw selectError;
 
-    let m = existing as Member | null;
-    if (!m) {
+    let m: Member;
+    if (existing) {
+      if (existing.pin_hash == null) {
+        // v1 시절 멤버: 최초 입력한 PIN을 등록
+        const { error } = await supabase
+          .from("members")
+          .update({ pin_hash: hash })
+          .eq("id", existing.id);
+        if (error) throw error;
+      } else if (existing.pin_hash !== hash) {
+        throw new Error("이미 사용 중인 닉네임이에요. 비밀번호가 일치하지 않습니다.");
+      }
+      m = { id: existing.id, name: existing.name };
+    } else {
       const { data, error } = await supabase
         .from("members")
-        .insert({ name: trimmed })
+        .insert({ name: trimmed, pin_hash: hash })
         .select("id, name")
         .single();
       if (error) throw error;

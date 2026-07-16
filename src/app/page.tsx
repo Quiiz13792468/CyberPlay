@@ -1,102 +1,50 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useState } from "react";
 import AdSlot from "@/components/AdSlot";
-import Calendar from "@/components/Calendar";
-import DayDetail from "@/components/DayDetail";
-import EventModal from "@/components/EventModal";
-import GameFilter from "@/components/GameFilter";
 import NicknameGate from "@/components/NicknameGate";
-import { useEvents } from "@/features/useEvents";
-import { useGames } from "@/features/useGames";
+import SetupNotice from "@/components/SetupNotice";
+import { useMyGroups } from "@/features/useGroups";
 import { useMember } from "@/features/useMember";
-import { toDateKey } from "@/lib/dates";
 import { isSupabaseConfigured } from "@/lib/supabase";
-import type { GameEvent } from "@/types/planner";
 
-interface ModalState {
-  dateKey: string;
-  event: GameEvent | null;
-}
-
-export default function PlannerPage() {
-  const today = new Date();
-  const [cursor, setCursor] = useState({ year: today.getFullYear(), month: today.getMonth() });
-  const [filter, setFilter] = useState<string>("all");
-  const [selectedDate, setSelectedDate] = useState<string>(toDateKey(today));
-  const [modal, setModal] = useState<ModalState | null>(null);
-
+export default function HomePage() {
   const { member, loaded, register, logout } = useMember();
-  const { games, addGame } = useGames();
-  const { events, loading, addEvent, updateEvent, deleteEvent } = useEvents(
-    cursor.year,
-    cursor.month
-  );
+  const { groups, loading, createGroup } = useMyGroups(member?.id);
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const counts = useMemo(() => {
-    const c: Record<string, number> = {};
-    for (const ev of events) c[ev.game_id] = (c[ev.game_id] ?? 0) + 1;
-    return c;
-  }, [events]);
-
-  const filteredEvents = useMemo(
-    () => (filter === "all" ? events : events.filter((ev) => ev.game_id === filter)),
-    [events, filter]
-  );
-
-  const eventsByDate = useMemo(() => {
-    const map = new Map<string, GameEvent[]>();
-    for (const ev of filteredEvents) {
-      const list = map.get(ev.date) ?? [];
-      list.push(ev);
-      map.set(ev.date, list);
-    }
-    return map;
-  }, [filteredEvents]);
-
-  if (!isSupabaseConfigured) {
-    return (
-      <main className="flex min-h-dvh items-center justify-center p-6">
-        <div className="max-w-md rounded-2xl bg-white p-8 shadow-lg">
-          <h1 className="text-xl font-bold">⚙️ 설정이 필요해요</h1>
-          <p className="mt-3 text-sm leading-relaxed text-slate-600">
-            Supabase 환경변수가 설정되지 않았습니다. 프로젝트 루트에{" "}
-            <code className="rounded bg-slate-100 px-1">.env.local</code> 파일을 만들고{" "}
-            <code className="rounded bg-slate-100 px-1">NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
-            <code className="rounded bg-slate-100 px-1">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>를
-            입력해주세요. 자세한 방법은 README.md를 참고하세요.
-          </p>
-        </div>
-      </main>
-    );
-  }
-
+  if (!isSupabaseConfigured) return <SetupNotice />;
   if (!loaded) return null;
   if (!member) return <NicknameGate onSubmit={register} />;
 
-  const moveMonth = (delta: number) => {
-    const d = new Date(cursor.year, cursor.month + delta, 1);
-    setCursor({ year: d.getFullYear(), month: d.getMonth() });
-  };
-
-  const handleSave = async (input: {
-    game_id: string;
-    start_time: string | null;
-    end_time: string | null;
-  }) => {
-    if (!modal) return;
-    if (modal.event) {
-      await updateEvent(modal.event.id, input);
-    } else {
-      await addEvent({ ...input, member_id: member.id, date: modal.dateKey });
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const name = newName.trim();
+    if (name.length < 1 || name.length > 20) {
+      setError("모임 이름은 1~20자로 입력해주세요.");
+      return;
     }
+    setBusy(true);
+    setError(null);
+    try {
+      await createGroup(name);
+      setNewName("");
+      setCreating(false);
+    } catch {
+      setError("모임 생성에 실패했어요. 잠시 후 다시 시도해주세요.");
+    }
+    setBusy(false);
   };
 
   return (
-    <div className="mx-auto min-h-dvh max-w-7xl px-3 pb-10 sm:px-6">
+    <div className="mx-auto min-h-dvh max-w-lg px-4 pb-10">
       {/* 헤더 */}
-      <header className="flex items-center justify-between py-4">
-        <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">🎮 CyberPlay</h1>
+      <header className="flex items-center justify-between py-5">
+        <h1 className="text-2xl font-extrabold tracking-tight">🎮 CyberPlay</h1>
         <button
           type="button"
           onClick={() => {
@@ -109,62 +57,69 @@ export default function PlannerPage() {
         </button>
       </header>
 
-      {/* 게임 필터 */}
-      <GameFilter games={games} value={filter} onChange={setFilter} counts={counts} />
-
-      {/* 달력 + 일자별 스케줄: PC는 좌우 배치, 모바일은 상하 배치 */}
-      <div className="mt-3 lg:grid lg:grid-cols-[1fr_320px] lg:items-start lg:gap-4">
-        <div>
-          <Calendar
-            year={cursor.year}
-            month={cursor.month}
-            eventsByDate={eventsByDate}
-            selectedDate={selectedDate}
-            memberId={member.id}
-            onSelectDate={setSelectedDate}
-            onEventClick={(ev) => setModal({ dateKey: ev.date, event: ev })}
-            onPrev={() => moveMonth(-1)}
-            onNext={() => moveMonth(1)}
-            onToday={() => {
-              const now = new Date();
-              setCursor({ year: now.getFullYear(), month: now.getMonth() });
-              setSelectedDate(toDateKey(now));
-            }}
-          />
-          {loading && (
-            <p className="mt-2 text-center text-xs text-slate-400">불러오는 중...</p>
-          )}
+      {/* 내 모임 리스트 */}
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold">내 모임</h2>
+          <button
+            type="button"
+            onClick={() => setCreating((v) => !v)}
+            className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+          >
+            + 새 모임
+          </button>
         </div>
 
-        {/* 선택한 날짜 상세 (PC: 달력 오른쪽, 모바일: 달력 아래) */}
-        <div className="mt-4 lg:sticky lg:top-4 lg:mt-0">
-          <DayDetail
-            dateKey={selectedDate}
-            events={eventsByDate.get(selectedDate) ?? []}
-            memberId={member.id}
-            onAdd={() => setModal({ dateKey: selectedDate, event: null })}
-            onEdit={(ev) => setModal({ dateKey: ev.date, event: ev })}
-          />
-        </div>
-      </div>
+        {creating && (
+          <form onSubmit={handleCreate} className="mt-3 flex gap-2">
+            <input
+              type="text"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="모임 이름 (예: 롤 5인방)"
+              maxLength={20}
+              autoFocus
+              className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-base outline-none focus:border-indigo-500"
+            />
+            <button
+              type="submit"
+              disabled={busy}
+              className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+            >
+              만들기
+            </button>
+          </form>
+        )}
+        {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
+
+        {loading ? (
+          <p className="mt-4 text-sm text-slate-400">불러오는 중...</p>
+        ) : groups.length === 0 ? (
+          <p className="mt-4 text-sm leading-relaxed text-slate-400">
+            아직 참여한 모임이 없어요.
+            <br />새 모임을 만들거나, 친구에게 받은 초대 링크로 참여해보세요.
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y divide-slate-100">
+            {groups.map((g) => (
+              <li key={g.id}>
+                <Link
+                  href={`/g/${g.id}`}
+                  className="flex items-center justify-between rounded-lg px-2 py-3.5 transition hover:bg-slate-50"
+                >
+                  <span className="font-medium">📅 {g.name}</span>
+                  <span className="text-slate-400">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {/* 광고 */}
       <div className="mt-6">
         <AdSlot />
       </div>
-
-      {/* 등록/수정 모달 */}
-      {modal && (
-        <EventModal
-          dateKey={modal.dateKey}
-          event={modal.event}
-          games={games}
-          addGame={addGame}
-          onSave={handleSave}
-          onDelete={modal.event ? () => deleteEvent(modal.event!.id) : undefined}
-          onClose={() => setModal(null)}
-        />
-      )}
     </div>
   );
 }

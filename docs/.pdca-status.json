@@ -1,10 +1,12 @@
 {
   "version": "2.0",
-  "lastUpdated": "2026-07-16T06:55:50.373Z",
+  "lastUpdated": "2026-07-16T07:02:10.637Z",
   "activeFeatures": [
     "game-planner",
     "CyberPlay",
-    "features"
+    "features",
+    "[id]",
+    "[code]"
   ],
   "primaryFeature": "game-planner",
   "features": {
@@ -25,9 +27,9 @@
       "documents": {},
       "timestamps": {
         "started": "2026-07-16T05:34:08.555Z",
-        "lastUpdated": "2026-07-16T06:55:50.373Z"
+        "lastUpdated": "2026-07-16T07:02:10.636Z"
       },
-      "lastFile": "D:\\PJW\\수련\\CyberPlay\\src\\components\\Calendar.tsx"
+      "lastFile": "D:\\PJW\\수련\\CyberPlay\\src\\app\\page.tsx"
     },
     "features": {
       "phase": "do",
@@ -38,9 +40,35 @@
       "documents": {},
       "timestamps": {
         "started": "2026-07-16T05:34:44.875Z",
-        "lastUpdated": "2026-07-16T05:34:56.505Z"
+        "lastUpdated": "2026-07-16T06:59:47.800Z"
       },
       "lastFile": "D:\\PJW\\수련\\CyberPlay\\src\\features\\useEvents.ts"
+    },
+    "[id]": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-07-16T07:01:02.038Z",
+        "lastUpdated": "2026-07-16T07:01:02.038Z"
+      },
+      "lastFile": "D:\\PJW\\수련\\CyberPlay\\src\\app\\g\\[id]\\page.tsx"
+    },
+    "[code]": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-07-16T07:01:38.532Z",
+        "lastUpdated": "2026-07-16T07:01:38.532Z"
+      },
+      "lastFile": "D:\\PJW\\수련\\CyberPlay\\src\\app\\invite\\[code]\\page.tsx"
     }
   },
   "pipeline": {
@@ -51,7 +79,7 @@
   "session": {
     "startedAt": "2026-07-16T05:16:46.419Z",
     "onboardingCompleted": true,
-    "lastActivity": "2026-07-16T06:55:50.373Z"
+    "lastActivity": "2026-07-16T07:02:10.637Z"
   },
   "history": [
     {
@@ -241,6 +269,102 @@
     },
     {
       "timestamp": "2026-07-16T06:55:50.373Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T06:58:47.179Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T06:58:54.816Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T06:58:56.732Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T06:59:08.944Z",
+      "feature": "features",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T06:59:16.846Z",
+      "feature": "features",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T06:59:33.711Z",
+      "feature": "features",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T06:59:39.383Z",
+      "feature": "features",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T06:59:47.801Z",
+      "feature": "features",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T07:00:06.395Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T07:00:36.328Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T07:01:02.038Z",
+      "feature": "[id]",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T07:01:28.094Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T07:01:38.532Z",
+      "feature": "[code]",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T07:02:00.063Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T07:02:08.272Z",
+      "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T07:02:10.636Z",
       "feature": "CyberPlay",
       "phase": "do",
       "action": "updated"

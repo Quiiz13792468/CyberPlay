@@ -8,24 +8,25 @@ import type { EventInput, GameEvent } from "@/types/planner";
 const SELECT =
   "id, member_id, game_id, date, start_time, end_time, member:members(id, name), game:games(id, name, color)";
 
-export function useEvents(year: number, month: number) {
+export function useEvents(groupId: string | null, year: number, month: number) {
   const [events, setEvents] = useState<GameEvent[]>([]);
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
-    if (!supabase) return;
+    if (!supabase || !groupId) return;
     setLoading(true);
     const { from, to } = monthRange(year, month);
     const { data } = await supabase
       .from("events")
       .select(SELECT)
+      .eq("group_id", groupId)
       .gte("date", from)
       .lte("date", to)
       .order("date")
       .order("start_time", { ascending: true, nullsFirst: true });
     if (data) setEvents(data as unknown as GameEvent[]);
     setLoading(false);
-  }, [year, month]);
+  }, [groupId, year, month]);
 
   useEffect(() => {
     void refresh();

@@ -9,6 +9,12 @@ export interface Member {
   name: string;
 }
 
+export interface Group {
+  id: string;
+  name: string;
+  invite_code: string;
+}
+
 export interface GameEvent {
   id: string;
   member_id: string;
@@ -23,6 +29,7 @@ export interface GameEvent {
 }
 
 export interface EventInput {
+  group_id: string;
   member_id: string;
   game_id: string;
   date: string;
