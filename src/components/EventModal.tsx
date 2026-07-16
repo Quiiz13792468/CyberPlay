@@ -50,12 +50,14 @@ export default function EventModal({
       setError("게임 이름을 입력해주세요.");
       return;
     }
+    // 종료 시간 미입력 시 그날 23:59까지로 자동 설정
+    const resolvedEnd = timed && start && !end ? "23:59" : end;
     if (timed) {
-      if (!start || !end) {
-        setError("시작 시간과 종료 시간을 모두 입력해주세요.");
+      if (!start) {
+        setError("시작 시간을 입력해주세요.");
         return;
       }
-      if (start >= end) {
+      if (start >= resolvedEnd) {
         setError("종료 시간은 시작 시간보다 늦어야 해요.");
         return;
       }
@@ -71,7 +73,7 @@ export default function EventModal({
       await onSave({
         game_id: resolvedGameId,
         start_time: timed ? start : null,
-        end_time: timed ? end : null,
+        end_time: timed ? resolvedEnd : null,
       });
       onClose();
     } catch {
@@ -146,6 +148,9 @@ export default function EventModal({
           />
           시간 지정 <span className="font-normal text-slate-400">(체크 안 하면 종일 가능)</span>
         </label>
+        {timed && (
+          <p className="mt-2 text-xs text-slate-400">종료 시간을 비우면 23:59까지로 등록돼요.</p>
+        )}
         {timed && (
           <div className="mt-2 flex items-center gap-2">
             <input
