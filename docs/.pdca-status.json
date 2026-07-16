@@ -1,12 +1,13 @@
 {
   "version": "2.0",
-  "lastUpdated": "2026-07-16T07:16:02.820Z",
+  "lastUpdated": "2026-07-16T08:05:01.866Z",
   "activeFeatures": [
     "game-planner",
     "CyberPlay",
     "features",
     "[id]",
-    "[code]"
+    "[code]",
+    "game-planner + multi-group 갭 분석"
   ],
   "primaryFeature": "game-planner",
   "features": {
@@ -40,9 +41,9 @@
       "documents": {},
       "timestamps": {
         "started": "2026-07-16T05:34:44.875Z",
-        "lastUpdated": "2026-07-16T07:16:02.820Z"
+        "lastUpdated": "2026-07-16T08:04:51.585Z"
       },
-      "lastFile": "D:\\PJW\\수련\\CyberPlay\\src\\features\\useGroups.ts"
+      "lastFile": "D:\\PJW\\수련\\CyberPlay\\src\\features\\useGames.ts"
     },
     "[id]": {
       "phase": "do",
@@ -53,7 +54,7 @@
       "documents": {},
       "timestamps": {
         "started": "2026-07-16T07:01:02.038Z",
-        "lastUpdated": "2026-07-16T07:01:02.038Z"
+        "lastUpdated": "2026-07-16T08:05:01.866Z"
       },
       "lastFile": "D:\\PJW\\수련\\CyberPlay\\src\\app\\g\\[id]\\page.tsx"
     },
@@ -69,6 +70,20 @@
         "lastUpdated": "2026-07-16T07:01:38.532Z"
       },
       "lastFile": "D:\\PJW\\수련\\CyberPlay\\src\\app\\invite\\[code]\\page.tsx"
+    },
+    "game-planner + multi-group 갭 분석": {
+      "phase": "act",
+      "phaseNumber": 5,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-07-16T07:17:09.352Z",
+        "lastUpdated": "2026-07-16T07:17:09.353Z"
+      },
+      "previousPhase": "check",
+      "autoAdvanced": true
     }
   },
   "pipeline": {
@@ -79,7 +94,7 @@
   "session": {
     "startedAt": "2026-07-16T05:16:46.419Z",
     "onboardingCompleted": true,
-    "lastActivity": "2026-07-16T07:16:02.820Z"
+    "lastActivity": "2026-07-16T08:05:01.866Z"
   },
   "history": [
     {
@@ -372,6 +387,24 @@
     {
       "timestamp": "2026-07-16T07:16:02.820Z",
       "feature": "features",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T07:17:09.353Z",
+      "feature": "game-planner + multi-group 갭 분석",
+      "phase": "act",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T08:04:51.585Z",
+      "feature": "features",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T08:05:01.866Z",
+      "feature": "[id]",
       "phase": "do",
       "action": "updated"
     }

@@ -34,7 +34,7 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
   const [copied, setCopied] = useState(false);
 
   const { member, loaded, register, logout } = useMember();
-  const { games, addGame } = useGames();
+  const { games, addGame } = useGames(membership === "member" ? groupId : null);
   const { events, loading, addEvent, updateEvent, deleteEvent } = useEvents(
     membership === "member" ? groupId : null,
     cursor.year,

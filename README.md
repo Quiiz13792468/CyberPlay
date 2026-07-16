@@ -15,7 +15,8 @@
 ### 1. Supabase 프로젝트 만들기
 
 1. [supabase.com](https://supabase.com)에서 무료 프로젝트 생성
-2. 대시보드 → **SQL Editor** → `supabase/schema.sql` 내용 전체를 붙여넣고 실행
+2. 대시보드 → **SQL Editor**에서 다음 파일들을 **순서대로** 실행:
+   `supabase/schema.sql` → `supabase/migration-v2.sql` → `supabase/migration-v3.sql`
 3. 대시보드 → **Settings → API**에서 `Project URL`과 `anon public` 키 복사
 
 ### 2. 환경변수 설정
