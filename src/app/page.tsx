@@ -93,7 +93,7 @@ export default function PlannerPage() {
   };
 
   return (
-    <div className="mx-auto min-h-dvh max-w-4xl px-3 pb-10 sm:px-6">
+    <div className="mx-auto min-h-dvh max-w-6xl px-3 pb-10 sm:px-6">
       {/* 헤더 */}
       <header className="flex items-center justify-between py-4">
         <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">🎮 CyberPlay</h1>
@@ -112,36 +112,40 @@ export default function PlannerPage() {
       {/* 게임 필터 */}
       <GameFilter games={games} value={filter} onChange={setFilter} counts={counts} />
 
-      {/* 달력 */}
-      <div className="mt-3">
-        <Calendar
-          year={cursor.year}
-          month={cursor.month}
-          eventsByDate={eventsByDate}
-          selectedDate={selectedDate}
-          memberId={member.id}
-          onSelectDate={setSelectedDate}
-          onEventClick={(ev) => setModal({ dateKey: ev.date, event: ev })}
-          onPrev={() => moveMonth(-1)}
-          onNext={() => moveMonth(1)}
-          onToday={() => {
-            const now = new Date();
-            setCursor({ year: now.getFullYear(), month: now.getMonth() });
-            setSelectedDate(toDateKey(now));
-          }}
-        />
-        {loading && <p className="mt-2 text-center text-xs text-slate-400">불러오는 중...</p>}
-      </div>
+      {/* 달력 + 일자별 스케줄: PC는 좌우 배치, 모바일은 상하 배치 */}
+      <div className="mt-3 lg:grid lg:grid-cols-[1fr_320px] lg:items-start lg:gap-4">
+        <div>
+          <Calendar
+            year={cursor.year}
+            month={cursor.month}
+            eventsByDate={eventsByDate}
+            selectedDate={selectedDate}
+            memberId={member.id}
+            onSelectDate={setSelectedDate}
+            onEventClick={(ev) => setModal({ dateKey: ev.date, event: ev })}
+            onPrev={() => moveMonth(-1)}
+            onNext={() => moveMonth(1)}
+            onToday={() => {
+              const now = new Date();
+              setCursor({ year: now.getFullYear(), month: now.getMonth() });
+              setSelectedDate(toDateKey(now));
+            }}
+          />
+          {loading && (
+            <p className="mt-2 text-center text-xs text-slate-400">불러오는 중...</p>
+          )}
+        </div>
 
-      {/* 선택한 날짜 상세 */}
-      <div className="mt-4">
-        <DayDetail
-          dateKey={selectedDate}
-          events={eventsByDate.get(selectedDate) ?? []}
-          memberId={member.id}
-          onAdd={() => setModal({ dateKey: selectedDate, event: null })}
-          onEdit={(ev) => setModal({ dateKey: ev.date, event: ev })}
-        />
+        {/* 선택한 날짜 상세 (PC: 달력 오른쪽, 모바일: 달력 아래) */}
+        <div className="mt-4 lg:sticky lg:top-4 lg:mt-0">
+          <DayDetail
+            dateKey={selectedDate}
+            events={eventsByDate.get(selectedDate) ?? []}
+            memberId={member.id}
+            onAdd={() => setModal({ dateKey: selectedDate, event: null })}
+            onEdit={(ev) => setModal({ dateKey: ev.date, event: ev })}
+          />
+        </div>
       </div>
 
       {/* 광고 */}

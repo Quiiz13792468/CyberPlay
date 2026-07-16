@@ -20,7 +20,7 @@ export default function EventChip({ event, isMine, onClick }: Props) {
         onClick?.();
       }}
       title={`[${event.member.name}] ${event.game.name}${time ? ` ${time}` : " (종일)"}`}
-      className={`block w-full truncate rounded px-1 py-0.5 text-left text-[11px] leading-tight ${
+      className={`block w-full truncate rounded px-1.5 py-1 text-left text-[15px] leading-tight ${
         isMine ? "cursor-pointer hover:opacity-80" : "cursor-default"
       }`}
       style={{
@@ -29,7 +29,6 @@ export default function EventChip({ event, isMine, onClick }: Props) {
       }}
     >
       <span className="font-semibold">[{event.member.name}]</span> {event.game.name}
-      {time && <span className="ml-0.5 text-slate-500">{time}</span>}
     </button>
   );
 }

@@ -42,7 +42,7 @@ export default function Calendar({
     <div className="rounded-2xl bg-white p-3 shadow-sm sm:p-4">
       {/* 월 네비게이션 */}
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-lg font-bold sm:text-xl">
+        <h2 className="text-xl font-bold sm:text-2xl">
           {year}년 {month + 1}월
         </h2>
         <div className="flex gap-1.5">
@@ -59,7 +59,7 @@ export default function Calendar({
       </div>
 
       {/* 요일 헤더 */}
-      <div className="grid grid-cols-7 border-b border-slate-200 pb-1 text-center text-xs font-semibold text-slate-500">
+      <div className="grid grid-cols-7 border-b border-slate-200 pb-1 text-center text-base font-semibold text-slate-500">
         {WEEKDAYS.map((d, i) => (
           <div key={d} className={i === 0 ? "text-red-500" : i === 6 ? "text-blue-500" : ""}>
             {d}
@@ -85,12 +85,12 @@ export default function Calendar({
               tabIndex={0}
               onClick={() => onSelectDate(key)}
               onKeyDown={(e) => e.key === "Enter" && onSelectDate(key)}
-              className={`min-h-14 cursor-pointer border-b border-r border-slate-100 p-1 transition last:border-r-0 sm:min-h-24 ${
+              className={`min-h-16 cursor-pointer border-b border-r border-slate-100 p-1 transition last:border-r-0 sm:min-h-32 ${
                 inMonth ? "" : "bg-slate-50 opacity-40"
               } ${isSelected ? "ring-2 ring-inset ring-indigo-400" : "hover:bg-slate-50"}`}
             >
               <span
-                className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs sm:text-sm ${
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-[15px] sm:text-lg ${
                   isToday
                     ? "bg-indigo-600 font-bold text-white"
                     : cell.getDay() === 0
@@ -114,7 +114,7 @@ export default function Calendar({
                   />
                 ))}
                 {extraCount > 0 && (
-                  <p className="px-1 text-[11px] text-slate-400">+{extraCount}개 더</p>
+                  <p className="px-1 text-sm text-slate-400">+{extraCount}개 더</p>
                 )}
               </div>
 
