@@ -1,5 +1,9 @@
 # game-planner Design Document
 
+> ⚠️ **일부 v2로 대체됨** (2026-07-16): 루트(`/`)는 홈(모임 리스트)이 되었고 플래너는 `/g/[id]`로 이동,
+> NicknameGate에 4자리 PIN 추가, events에 group_id 추가 — [multi-group.design.md](./multi-group.design.md) 참조.
+> §5.1 화면 배치도 이후 사용자 요청으로 변경됨 (상세 패널 PC 우측 배치, 달력 칩 시간 미표시).
+
 > **Summary**: 공유 게임 플래너의 DB 스키마, 컴포넌트 구조, 화면/데이터 흐름 설계
 >
 > **Project**: CyberPlay

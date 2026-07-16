@@ -42,7 +42,11 @@ export function useMyGroups(memberId: string | undefined) {
       const { error: joinError } = await supabase
         .from("group_members")
         .insert({ group_id: group.id, member_id: memberId });
-      if (joinError) throw joinError;
+      if (joinError) {
+        // 참여 등록 실패 시 소속 멤버 없는 고아 모임이 남지 않도록 되돌린다
+        await supabase.from("groups").delete().eq("id", group.id);
+        throw joinError;
+      }
       await refresh();
       return group;
     },

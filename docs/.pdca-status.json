@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "lastUpdated": "2026-07-16T07:02:10.637Z",
+  "lastUpdated": "2026-07-16T07:16:02.820Z",
   "activeFeatures": [
     "game-planner",
     "CyberPlay",
@@ -40,9 +40,9 @@
       "documents": {},
       "timestamps": {
         "started": "2026-07-16T05:34:44.875Z",
-        "lastUpdated": "2026-07-16T06:59:47.800Z"
+        "lastUpdated": "2026-07-16T07:16:02.820Z"
       },
-      "lastFile": "D:\\PJW\\수련\\CyberPlay\\src\\features\\useEvents.ts"
+      "lastFile": "D:\\PJW\\수련\\CyberPlay\\src\\features\\useGroups.ts"
     },
     "[id]": {
       "phase": "do",
@@ -79,7 +79,7 @@
   "session": {
     "startedAt": "2026-07-16T05:16:46.419Z",
     "onboardingCompleted": true,
-    "lastActivity": "2026-07-16T07:02:10.637Z"
+    "lastActivity": "2026-07-16T07:16:02.820Z"
   },
   "history": [
     {
@@ -366,6 +366,12 @@
     {
       "timestamp": "2026-07-16T07:02:10.636Z",
       "feature": "CyberPlay",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-07-16T07:16:02.820Z",
+      "feature": "features",
       "phase": "do",
       "action": "updated"
     }

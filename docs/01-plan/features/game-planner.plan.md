@@ -67,7 +67,7 @@
 | FR-07 | 본인이 등록한 일정을 수정/삭제할 수 있다 | High | Pending |
 | FR-08 | 게임별로 고유 색상이 부여되어 달력에서 시각적으로 구분된다 | Medium | Pending |
 | FR-09 | 구글 애드센스 광고 슬롯이 표시된다 (환경변수로 퍼블리셔 ID 설정) | Medium | Pending |
-| FR-10 | 같은 날 같은 게임에 등록한 멤버 수를 한눈에 알 수 있다 | Low | Pending |
+| FR-10 | 같은 날 같은 게임에 등록한 멤버 수를 한눈에 알 수 있다 | Low | **v3 연기** (2026-07-16 갭 분석에서 결정) |
 
 ### 3.2 Non-Functional Requirements
 
@@ -149,7 +149,8 @@ src/
 |----------|---------|-------|:-------------:|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase 프로젝트 URL | Client | ☐ |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon 키 | Client | ☐ |
-| `NEXT_PUBLIC_ADSENSE_CLIENT_ID` | 애드센스 퍼블리셔 ID (`ca-pub-…`), 미설정 시 광고 비표시 | Client | ☐ |
+| `NEXT_PUBLIC_ADSENSE_CLIENT_ID` | 애드센스 퍼블리셔 ID (`ca-pub-…`), 미설정 시 광고 비표시 | Client | ☑ |
+| `NEXT_PUBLIC_ADSENSE_SLOT_ID` | 애드센스 광고 단위 ID (승인 후 발급) | Client | ☐ |
 
 ---
 
