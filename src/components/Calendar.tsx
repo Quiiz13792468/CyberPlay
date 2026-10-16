@@ -70,7 +70,7 @@ export default function Calendar({
         className="slide-in grid grid-cols-7 gap-1"
         style={{ "--dir": dir } as React.CSSProperties}
       >
-        {cells.map((cell) => {
+        {cells.map((cell, idx) => {
           const key = toDateKey(cell);
           const inMonth = cell.getMonth() === month;
           const isToday = key === todayKey;
@@ -85,7 +85,8 @@ export default function Calendar({
               onClick={() => onSelectDate(key)}
               aria-pressed={isSelected}
               aria-label={`${cell.getMonth() + 1}월 ${cell.getDate()}일, 일정 ${slots.length}개`}
-              className={`group relative flex min-h-16 cursor-pointer flex-col items-stretch rounded-2xl border p-1.5 text-left transition-[background-color,border-color,box-shadow,scale,opacity] duration-300 ease-snap active:scale-[0.96] sm:min-h-32 sm:p-2 ${
+              style={{ "--i": (idx % 7) + Math.floor(idx / 7) } as React.CSSProperties}
+              className={`cell-in group relative flex min-h-16 cursor-pointer flex-col items-stretch rounded-2xl border p-1.5 text-left transition-[background-color,border-color,box-shadow,scale,opacity] duration-300 ease-snap active:scale-[0.96] sm:min-h-32 sm:p-2 ${
                 isSelected
                   ? "border-brand bg-surface shadow-card ring-4 ring-brand/15"
                   : inMonth

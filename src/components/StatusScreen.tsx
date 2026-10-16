@@ -30,8 +30,8 @@ export default function StatusScreen({ title, body, children, home }: Props) {
 
 export function Loading() {
   return (
-    <p className="py-24 text-center text-sm text-muted" role="status">
-      불러오는 중
-    </p>
+    <main className="mx-auto flex min-h-dvh max-w-md items-center p-4" role="status" aria-label="불러오는 중">
+      <div className="skeleton h-48 w-full rounded-[28px]" />
+    </main>
   );
 }

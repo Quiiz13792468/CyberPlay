@@ -131,7 +131,7 @@ export default function EventModal({
       subtitle={dateHeading(dateKey)}
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-6">
+      <form onSubmit={handleSubmit} className="stagger mt-6 flex flex-col gap-6">
         <fieldset>
           <legend className="mb-2 font-semibold">어떤 게임</legend>
           <div className="flex flex-wrap gap-2">
@@ -259,11 +259,11 @@ export default function EventModal({
               {confirmDelete ? "한 번 더 누르면 삭제" : "삭제"}
             </button>
           )}
-          <Button onClick={onClose} disabled={busy} className="ml-auto">
-            닫기
-          </Button>
-          <Button type="submit" variant="primary" disabled={busy} className="px-6">
+          <Button type="submit" variant="primary" disabled={busy} className="ml-auto px-6">
             {busy ? "저장 중" : event ? "저장" : dates.length > 1 ? `${dates.length}일 올리기` : "올리기"}
+          </Button>
+          <Button onClick={onClose} disabled={busy}>
+            닫기
           </Button>
         </div>
       </form>

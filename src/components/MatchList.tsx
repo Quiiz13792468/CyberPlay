@@ -28,10 +28,10 @@ export default function MatchList({ month, eventsByDate, onSelectDate }: Props) 
         </p>
       ) : (
         <ul className="mt-4 flex flex-col gap-1">
-          {matches.map(({ key, slot }) => {
+          {matches.map(({ key, slot }, i) => {
             const d = fromDateKey(key);
             return (
-              <li key={key}>
+              <li key={key} className="rise" style={{ animationDelay: `${i * 60}ms` }}>
                 <button
                   type="button"
                   onClick={() => onSelectDate(key)}

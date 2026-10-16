@@ -71,37 +71,7 @@ export default function HomePage() {
         />
       </header>
 
-      <h1 className="mt-8 text-[clamp(2.75rem,8vw,6rem)] leading-[0.95] font-bold tracking-[-0.04em] sm:mt-14">
-        <span className="reveal">
-          <span>{member.name}님의</span>
-        </span>
-        <span className="reveal">
-          <span style={{ animationDelay: "90ms" }}>
-            모임<span className="text-brand">.</span>
-          </span>
-        </span>
-      </h1>
-
-      <section className="mt-10 sm:mt-14" aria-label="내 모임">
-        {loading ? (
-          <p className="text-muted">불러오는 중</p>
-        ) : groups.length === 0 ? (
-          <p className="max-w-md text-lg text-muted">
-            아직 참여한 모임이 없어요. 아래에서 새로 만들거나 친구에게 받은 초대 링크를 붙여넣어
-            보세요.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {groups.map((g, i) => (
-              <li key={g.id} className="rise" style={{ animationDelay: `${120 + i * 70}ms` }}>
-                <GroupCard group={g} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="mt-10 grid gap-3 sm:grid-cols-2">
+      <section className="stagger mt-4 grid gap-3 sm:grid-cols-2">
         <form onSubmit={handleCreate} className="panel flex flex-col gap-3 p-6">
           <h2 className="text-xl font-bold">새 모임 만들기</h2>
           <div className="flex gap-2">
@@ -139,6 +109,29 @@ export default function HomePage() {
         </form>
       </section>
 
+      <section className="mt-8" aria-label="내 모임">
+        {loading ? (
+          <ul className="grid grid-cols-2 gap-3" aria-hidden>
+            {[0, 1].map((i) => (
+              <li key={i} className="skeleton h-28 rounded-[28px]" />
+            ))}
+          </ul>
+        ) : groups.length === 0 ? (
+          <p className="rise max-w-md text-lg text-muted">
+            아직 참여한 모임이 없어요. 위에서 새로 만들거나 친구에게 받은 초대 링크를 붙여넣어
+            보세요.
+          </p>
+        ) : (
+          <ul className="grid grid-cols-2 gap-3">
+            {groups.map((g, i) => (
+              <li key={g.id} className="rise min-w-0" style={{ animationDelay: `${120 + i * 70}ms` }}>
+                <GroupCard group={g} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <div className="mt-10">
         <AdSlot />
       </div>
@@ -153,17 +146,17 @@ function GroupCard({ group }: { group: Group }) {
     <Link
       href={`/g/${group.id}`}
       {...triggerProps}
-      className="group panel flex items-center gap-4 p-5 transition-[translate,box-shadow,border-color] duration-500 ease-expo hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg active:scale-[0.99] sm:p-7"
+      className="group panel flex h-full items-center gap-3 p-4 transition-[translate,box-shadow,border-color] duration-500 ease-expo hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg active:scale-[0.99] sm:gap-4 sm:p-6"
     >
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-2xl font-bold tracking-tight sm:text-4xl">
+        <span className="block truncate text-xl font-bold tracking-tight sm:text-3xl">
           {group.name}
         </span>
         {group.memberCount != null && (
-          <span className="mt-1 block text-muted">멤버 {group.memberCount}명</span>
+          <span className="mt-1 block text-sm text-muted sm:text-base">멤버 {group.memberCount}명</span>
         )}
       </span>
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-on-accent/15 bg-accent text-on-accent transition-[background-color,color,scale] duration-500 ease-expo group-hover:scale-110 group-hover:bg-brand group-hover:text-on-brand">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border sm:h-12 sm:w-12 border-on-accent/15 bg-accent text-on-accent transition-[background-color,color,scale] duration-500 ease-expo group-hover:scale-110 group-hover:bg-brand group-hover:text-on-brand">
         <ArrowRightIcon ref={ref} size={22} />
       </span>
     </Link>

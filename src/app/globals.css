@@ -309,14 +309,68 @@ dialog.sheet[open]::backdrop {
   animation: breathe 2.4s ease-in-out infinite;
 }
 
+/* 페이지 진입: 라우트가 바뀔 때마다 template.tsx가 다시 마운트되며 재생된다 */
+.page-enter {
+  animation: rise 0.7s var(--expo) both;
+}
+
+/* 자식들이 위에서 아래로 차례로 떠오른다 (모달 폼, 홈 패널) */
+.stagger > * {
+  animation: rise 0.6s var(--expo) both;
+}
+.stagger > :nth-child(2) { animation-delay: 70ms; }
+.stagger > :nth-child(3) { animation-delay: 140ms; }
+.stagger > :nth-child(4) { animation-delay: 210ms; }
+.stagger > :nth-child(5) { animation-delay: 280ms; }
+.stagger > :nth-child(n + 6) { animation-delay: 350ms; }
+
+/* 달력 칸: 대각선 물결로 켜진다. --i는 칸의 (열 + 행) */
+@keyframes cell-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+.cell-in {
+  animation: cell-in 0.5s var(--expo) calc(var(--i, 0) * 28ms) backwards;
+}
+
+/* 불러오는 동안 자리 표시 */
+@keyframes shimmer {
+  50% {
+    opacity: 0.45;
+  }
+}
+.skeleton {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 움직임 줄이기: 이동과 확대는 빼고 페이드만 남긴다. 끄지는 않는다. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after,
+  .rise,
+  .slide-in,
+  .pop,
+  .cell-in,
+  .page-enter,
+  .stagger > *,
+  .reveal > span {
+    animation-name: fade;
+    animation-duration: 0.4s;
+    animation-timing-function: ease-out;
+  }
+  .breathe {
+    animation: none;
+  }
   dialog.sheet,
   dialog.sheet::backdrop {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
