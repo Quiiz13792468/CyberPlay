@@ -227,9 +227,9 @@ export default function EventModal({
                     type="button"
                     aria-pressed={on}
                     onClick={() => toggleDate(key)}
-                    className={`flex cursor-pointer flex-col items-center rounded-xl border py-2 transition-[background-color,border-color,scale] duration-300 ease-snap active:scale-90 ${
+                    className={`flex cursor-pointer flex-col items-center wob py-2 transition-[background-color,border-color,scale] duration-300 ease-snap active:scale-90 ${
                       on
-                        ? "border-brand bg-brand text-on-brand"
+                        ? "border-pencil bg-hl text-on-hl"
                         : "border-line bg-surface-2 text-ink hover:border-ink/30"
                     }`}
                   >

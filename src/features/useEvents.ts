@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 import type { EventInput, GameEvent } from "@/types/planner";
 
 const SELECT =
-  "id, member_id, game_id, date, start_time, end_time, member:members(id, name), game:games(id, name, color)";
+  "id, member_id, game_id, date, start_time, end_time, member:members(id, name, avatar_url), game:games(id, name, color)";
 
 type EventSlotKey = Pick<EventInput, "member_id" | "game_id" | "date" | "start_time" | "end_time">;
 

@@ -7,10 +7,12 @@ import {
   CheckIcon,
   ChevronLeftIcon,
   LinkIcon,
+  MessageCircleIcon,
   UsersIcon,
 } from "@animateicons/react/lucide";
 import AdSlot from "@/components/AdSlot";
 import Calendar from "@/components/Calendar";
+import ChatModal from "@/components/ChatModal";
 import DayDetail from "@/components/DayDetail";
 import EventModal, { type SaveInput } from "@/components/EventModal";
 import GameFilter from "@/components/GameFilter";
@@ -18,10 +20,13 @@ import IconButton, { Button } from "@/components/IconButton";
 import MatchList from "@/components/MatchList";
 import MemberListModal from "@/components/MemberListModal";
 import NicknameGate from "@/components/NicknameGate";
+import ProfileButton from "@/components/ProfileButton";
+import ProfileModal from "@/components/ProfileModal";
 import SetupNotice from "@/components/SetupNotice";
 import StatusScreen, { Loading } from "@/components/StatusScreen";
 import { useEvents } from "@/features/useEvents";
 import { useGames } from "@/features/useGames";
+import { useHolidays } from "@/features/useHolidays";
 import { fetchGroup, isGroupMember, joinGroup } from "@/features/useGroups";
 import { useMember } from "@/features/useMember";
 import { dateHeading, monthGrid, toDateKey } from "@/lib/dates";
@@ -44,9 +49,12 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
   const [membership, setMembership] = useState<"loading" | "member" | "none">("loading");
   const [copied, setCopied] = useState(false);
   const [showMembers, setShowMembers] = useState(false);
+  const [showChat, setShowChat] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
 
   const cells = useMemo(() => monthGrid(cursor.year, cursor.month), [cursor]);
-  const { member, loaded, register, logout } = useMember();
+  const { member, loaded, register, logout, updateAvatar } = useMember();
+  const holidays = useHolidays();
   const { games, addGame } = useGames(membership === "member" ? groupId : null);
   const { events, loading, addEvents, updateEvent, deleteEvent } = useEvents(
     membership === "member" ? groupId : null,
@@ -155,7 +163,7 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
   };
 
   return (
-    <div className="mx-auto min-h-dvh max-w-[1400px] px-3 pb-28 sm:px-6 lg:pb-12">
+    <div className="mx-auto min-h-dvh max-w-[1600px] px-3 pb-28 sm:px-6 lg:pb-12">
       <header className="flex items-center gap-2 py-4">
         <Link href="/" className="btn btn-soft btn-icon" aria-label="내 모임으로">
           <ChevronLeftIcon size={18} />
@@ -164,32 +172,26 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
           <span className="truncate">{group.name}</span>
         </h1>
         <IconButton icon={UsersIcon} aria-label="멤버" onClick={() => setShowMembers(true)} />
+        <IconButton icon={MessageCircleIcon} aria-label="채팅" onClick={() => setShowChat(true)} />
         <IconButton
           icon={copied ? CheckIcon : LinkIcon}
           label={copied ? "복사됨" : "초대"}
           variant="accent"
           onClick={shareInvite}
         />
-        <Button
-          className="hidden sm:inline-flex"
-          title="닉네임 바꾸기"
-          onClick={() => {
-            if (window.confirm("닉네임을 바꿀까요? 올린 일정은 그대로 남아요.")) logout();
-          }}
-        >
-          {member.name}
-        </Button>
+        <ProfileButton member={member} compact onClick={() => setShowProfile(true)} />
       </header>
 
       <GameFilter games={games} value={filter} onChange={setFilter} counts={counts} />
 
-      <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_380px] lg:items-start">
+      <div className="mt-3 grid gap-3 min-[1600px]:grid-cols-[1fr_380px] min-[1600px]:items-start">
         <div>
           <Calendar
             year={cursor.year}
             month={cursor.month}
             cells={cells}
             eventsByDate={eventsByDate}
+            holidays={holidays}
             selectedDate={selectedDate}
             onSelectDate={selectDate}
             onPrev={() => moveMonth(-1)}
@@ -203,9 +205,10 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
           )}
         </div>
 
-        <aside className="flex flex-col gap-3 lg:sticky lg:top-4">
+        <aside className="grid gap-3 lg:grid-cols-2 lg:items-start min-[1600px]:flex min-[1600px]:flex-col min-[1600px]:sticky min-[1600px]:top-4">
           <DayDetail
             dateKey={selectedDate}
+            holiday={holidays[selectedDate]}
             events={eventsByDate.get(selectedDate) ?? []}
             memberId={member.id}
             onAdd={() => setModal({ dateKey: selectedDate, event: null })}
@@ -237,6 +240,24 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
           groupName={group.name}
           myMemberId={member.id}
           onClose={() => setShowMembers(false)}
+        />
+      )}
+
+      {showChat && (
+        <ChatModal
+          groupId={group.id}
+          groupName={group.name}
+          member={member}
+          onClose={() => setShowChat(false)}
+        />
+      )}
+
+      {showProfile && (
+        <ProfileModal
+          member={member}
+          onUpdateAvatar={updateAvatar}
+          onLogout={logout}
+          onClose={() => setShowProfile(false)}
         />
       )}
 

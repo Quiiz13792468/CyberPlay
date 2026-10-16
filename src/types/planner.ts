@@ -7,6 +7,8 @@ export interface Game {
 export interface Member {
   id: string;
   name: string;
+  /** 프로필 사진 공개 URL. 없으면 이름 첫 글자를 보여준다 */
+  avatar_url?: string | null;
 }
 
 export interface Group {
@@ -37,4 +39,15 @@ export interface EventInput {
   date: string;
   start_time: string | null;
   end_time: string | null;
+}
+
+export interface ChatMessage {
+  id: string;
+  member_id: string;
+  name: string;
+  avatar_url: string | null;
+  body: string;
+  image_url: string | null;
+  /** ISO 시각 */
+  created_at: string;
 }

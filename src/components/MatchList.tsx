@@ -35,7 +35,7 @@ export default function MatchList({ month, eventsByDate, onSelectDate }: Props) 
                 <button
                   type="button"
                   onClick={() => onSelectDate(key)}
-                  className={`flex w-full items-center gap-4 rounded-2xl p-2 text-left transition duration-300 ease-snap hover:bg-surface-2 active:scale-[0.98] ${
+                  className={`wob flex w-full items-center gap-4 border-transparent p-2 text-left transition duration-300 ease-snap hover:bg-surface-2 active:scale-[0.98] ${
                     key < todayKey ? "opacity-45" : ""
                   }`}
                 >

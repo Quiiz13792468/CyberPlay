@@ -37,7 +37,7 @@ export default function GameFilter({ games, value, onChange, counts }: Props) {
       {pill && (
         <span
           aria-hidden
-          className="absolute top-1 bottom-1 rounded-full bg-brand transition-[left,width] duration-500 ease-expo"
+          className="absolute top-1 bottom-1 rounded-full border-2 border-pencil bg-hl transition-[left,width] duration-500 ease-expo"
           style={{ left: pill.left, width: pill.width }}
         />
       )}
@@ -53,7 +53,7 @@ export default function GameFilter({ games, value, onChange, counts }: Props) {
             data-value={g.id}
             onClick={() => onChange(g.id)}
             className={`relative z-10 flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-300 active:scale-95 ${
-              active ? "text-on-brand" : "text-ink hover:bg-surface-2"
+              active ? "text-on-hl" : "text-ink hover:bg-surface-2"
             }`}
           >
             {g.color && (

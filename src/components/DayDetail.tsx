@@ -5,10 +5,13 @@ import { CalendarPlusIcon, PencilIcon, UserPlusIcon } from "@animateicons/react/
 import { dateHeading, timeLabel } from "@/lib/dates";
 import { groupByGame } from "@/lib/match";
 import type { GameEvent } from "@/types/planner";
+import Avatar from "./Avatar";
 import IconButton from "./IconButton";
 
 interface Props {
   dateKey: string;
+  /** 공휴일이면 이름 */
+  holiday?: string;
   events: GameEvent[];
   memberId: string;
   onAdd: () => void;
@@ -17,7 +20,7 @@ interface Props {
   onJoin: (event: GameEvent) => Promise<void>;
 }
 
-export default function DayDetail({ dateKey, events, memberId, onAdd, onEdit, onJoin }: Props) {
+export default function DayDetail({ dateKey, holiday, events, memberId, onAdd, onEdit, onJoin }: Props) {
   const slots = groupByGame(events);
   const [joining, setJoining] = useState<string | null>(null);
 
@@ -38,6 +41,7 @@ export default function DayDetail({ dateKey, events, memberId, onAdd, onEdit, on
         </h3>
         <IconButton icon={CalendarPlusIcon} label="일정 추가" variant="primary" onClick={onAdd} />
       </div>
+      {holiday && <p className="mt-1 font-semibold text-danger">{holiday}</p>}
 
       {slots.length === 0 ? (
         <p key={dateKey} className="rise mt-6 text-muted">아직 아무도 없어요. 이 날 게임할 수 있으면 먼저 올려보세요.</p>
@@ -48,7 +52,7 @@ export default function DayDetail({ dateKey, events, memberId, onAdd, onEdit, on
             return (
               <article
                 key={slot.game.id}
-                className="rise rounded-2xl border border-line bg-surface-2 p-4"
+                className="rise wob border-line bg-surface-2 p-4"
                 style={{ animationDelay: `${i * 70}ms` }}
               >
                 <header className="flex items-center gap-2">
@@ -74,12 +78,7 @@ export default function DayDetail({ dateKey, events, memberId, onAdd, onEdit, on
                     const mine = ev.member_id === memberId;
                     return (
                       <li key={ev.id} className="rise flex items-center gap-3 py-1">
-                        <span
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
-                          style={{ backgroundColor: slot.game.color }}
-                        >
-                          {ev.member.name.slice(0, 1)}
-                        </span>
+                        <Avatar name={ev.member.name} url={ev.member.avatar_url} color={slot.game.color} size={36} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold">
                             {ev.member.name}

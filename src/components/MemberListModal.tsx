@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import Avatar from "./Avatar";
 import { Button } from "./IconButton";
 import Sheet from "./Sheet";
 
 interface MemberRow {
   joined_at: string;
-  member: { id: string; name: string };
+  member: { id: string; name: string; avatar_url: string | null };
 }
 
 interface Props {
@@ -24,7 +25,7 @@ export default function MemberListModal({ groupId, groupName, myMemberId, onClos
     if (!supabase) return;
     void supabase
       .from("group_members")
-      .select("joined_at, member:members(id, name)")
+      .select("joined_at, member:members(id, name, avatar_url)")
       .eq("group_id", groupId)
       .order("joined_at")
       .then(({ data }) => setRows((data as unknown as MemberRow[]) ?? []));
@@ -50,16 +51,10 @@ export default function MemberListModal({ groupId, groupName, myMemberId, onClos
           {rows.map((row, i) => (
             <li
               key={row.member.id}
-              className="rise flex items-center gap-3 rounded-2xl p-2"
+              className="rise wob flex items-center gap-3 border-transparent p-2"
               style={{ animationDelay: `${i * 50}ms` }}
             >
-              <span
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold ${
-                  row.member.id === myMemberId ? "bg-brand text-on-brand" : "border border-line bg-surface-2"
-                }`}
-              >
-                {row.member.name.slice(0, 1)}
-              </span>
+              <Avatar name={row.member.name} url={row.member.avatar_url} size={40} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">
                   {row.member.name}

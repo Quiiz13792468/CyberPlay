@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useIconHover } from "@animateicons/react";
-import { ArrowRightIcon, PlusIcon, UserRoundIcon } from "@animateicons/react/lucide";
+import { ArrowRightIcon, PlusIcon, UsersIcon } from "@animateicons/react/lucide";
 import AdSlot from "@/components/AdSlot";
 import IconButton from "@/components/IconButton";
 import NicknameGate from "@/components/NicknameGate";
+import ProfileButton from "@/components/ProfileButton";
+import ProfileModal from "@/components/ProfileModal";
 import SetupNotice from "@/components/SetupNotice";
 import { useMyGroups } from "@/features/useGroups";
 import type { Group } from "@/types/planner";
@@ -22,12 +24,13 @@ function parseInviteCode(input: string): string {
 
 export default function HomePage() {
   const router = useRouter();
-  const { member, loaded, register, logout } = useMember();
+  const { member, loaded, register, logout, updateAvatar } = useMember();
   const { groups, loading, createGroup } = useMyGroups(member?.id);
   const [newName, setNewName] = useState("");
   const [invite, setInvite] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showProfile, setShowProfile] = useState(false);
 
   if (!isSupabaseConfigured) return <SetupNotice />;
   if (!loaded) return null;
@@ -60,15 +63,8 @@ export default function HomePage() {
   return (
     <div className="mx-auto min-h-dvh max-w-5xl px-4 pb-16 sm:px-8">
       <header className="flex items-center justify-between py-5">
-        <span className="text-lg font-bold">CyberPlay</span>
-        <IconButton
-          icon={UserRoundIcon}
-          label={member.name}
-          title="닉네임 바꾸기"
-          onClick={() => {
-            if (window.confirm("닉네임을 바꿀까요? 올린 일정은 그대로 남아요.")) logout();
-          }}
-        />
+        <span className="text-2xl font-bold">CyberPlay</span>
+        <ProfileButton member={member} onClick={() => setShowProfile(true)} />
       </header>
 
       <section className="stagger mt-4 grid gap-3 sm:grid-cols-2">
@@ -135,6 +131,15 @@ export default function HomePage() {
       <div className="mt-10">
         <AdSlot />
       </div>
+
+      {showProfile && (
+        <ProfileModal
+          member={member}
+          onUpdateAvatar={updateAvatar}
+          onLogout={logout}
+          onClose={() => setShowProfile(false)}
+        />
+      )}
     </div>
   );
 }
@@ -153,7 +158,14 @@ function GroupCard({ group }: { group: Group }) {
           {group.name}
         </span>
         {group.memberCount != null && (
-          <span className="mt-1 block text-sm text-muted sm:text-base">멤버 {group.memberCount}명</span>
+          <span
+            className="mt-1 inline-flex items-center gap-1 text-muted"
+            title={`멤버 ${group.memberCount}명`}
+            aria-label={`멤버 ${group.memberCount}명`}
+          >
+            <UsersIcon size={18} />
+            {group.memberCount}
+          </span>
         )}
       </span>
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border sm:h-12 sm:w-12 border-on-accent/15 bg-accent text-on-accent transition-[background-color,color,scale] duration-500 ease-expo group-hover:scale-110 group-hover:bg-brand group-hover:text-on-brand">

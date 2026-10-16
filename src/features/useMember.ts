@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { hashPin, isValidPin } from "@/lib/pin";
 import { supabase } from "@/lib/supabase";
+import { uploadImage } from "@/lib/storage";
 import type { Member } from "@/types/planner";
 
 const STORAGE_KEY = "cyberplay.member";
@@ -32,7 +33,7 @@ export function useMember() {
 
     const { data: existing, error: selectError } = await supabase
       .from("members")
-      .select("id, name, pin_hash")
+      .select("id, name, pin_hash, avatar_url")
       .eq("name", trimmed)
       .maybeSingle();
     if (selectError) throw selectError;
@@ -49,12 +50,12 @@ export function useMember() {
       } else if (existing.pin_hash !== hash) {
         throw new Error("이미 사용 중인 닉네임이에요. 비밀번호가 일치하지 않습니다.");
       }
-      m = { id: existing.id, name: existing.name };
+      m = { id: existing.id, name: existing.name, avatar_url: existing.avatar_url };
     } else {
       const { data, error } = await supabase
         .from("members")
         .insert({ name: trimmed, pin_hash: hash })
-        .select("id, name")
+        .select("id, name, avatar_url")
         .single();
       if (error) throw error;
       m = data as Member;
@@ -70,5 +71,19 @@ export function useMember() {
     setMember(null);
   }, []);
 
-  return { member, loaded, register, logout };
+  /** 프로필 사진을 바꾼다. null이면 지운다. 올린 파일은 지우지 않는다(수 KB라 남겨도 부담이 없다). */
+  const updateAvatar = useCallback(
+    async (blob: Blob | null) => {
+      if (!supabase || !member) throw new Error("로그인이 필요합니다.");
+      const url = blob ? await uploadImage("avatars", `${member.id}/${Date.now()}`, blob) : null;
+      const { error } = await supabase.from("members").update({ avatar_url: url }).eq("id", member.id);
+      if (error) throw error;
+      const next = { ...member, avatar_url: url };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      setMember(next);
+    },
+    [member]
+  );
+
+  return { member, loaded, register, logout, updateAvatar };
 }

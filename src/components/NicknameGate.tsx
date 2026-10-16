@@ -47,11 +47,11 @@ export default function NicknameGate({ onSubmit, subtitle }: Props) {
         <p className="text-lg font-bold">CyberPlay</p>
         <h1 className="mt-6 text-[clamp(3rem,9vw,7rem)] leading-[0.95] font-bold tracking-[-0.04em]">
           <span className="reveal">
-            <span>같이 할 날,</span>
+            <span>자주</span>
           </span>
           <span className="reveal">
             <span style={{ animationDelay: "90ms" }}>
-              한 장에<span className="text-brand">.</span>
+              길게보자
             </span>
           </span>
         </h1>
