@@ -16,11 +16,17 @@ export function useMyGroups(memberId: string | undefined) {
     setLoading(true);
     const { data } = await supabase
       .from("group_members")
-      .select(`joined_at, group:groups(${GROUP_SELECT})`)
+      .select(`joined_at, group:groups(${GROUP_SELECT}, group_members(count))`)
       .eq("member_id", memberId)
       .order("joined_at");
     if (data) {
-      setGroups(data.map((row) => row.group as unknown as Group));
+      setGroups(
+        data.map((row) => {
+          const g = row.group as unknown as Group & { group_members: { count: number }[] };
+          const memberCount = g.group_members[0]?.count;
+          return { id: g.id, name: g.name, invite_code: g.invite_code, memberCount };
+        })
+      );
     }
     setLoading(false);
   }, [memberId]);

@@ -34,54 +34,68 @@ export default function NicknameGate({ onSubmit, subtitle }: Props) {
       setError(
         err instanceof Error && err.message
           ? err.message
-          : "등록에 실패했어요. 잠시 후 다시 시도해주세요."
+          : "등록하지 못했어요. 잠시 후 다시 시도해주세요."
       );
       setBusy(false);
     }
   };
 
   return (
-    <main className="flex min-h-dvh items-center justify-center p-6">
+    <main className="mx-auto grid min-h-dvh max-w-6xl content-between gap-10 p-4 sm:p-8 lg:grid-cols-2 lg:content-center lg:items-end">
+      <div className="rise pt-10 lg:pt-0">
+        <p className="text-lg font-bold">CyberPlay</p>
+        <h1 className="mt-6 text-[clamp(3rem,9vw,7rem)] leading-[0.95] font-bold tracking-[-0.04em]">
+          같이 할 날,
+          <br />한 장에.
+        </h1>
+        <p className="mt-6 max-w-md text-lg text-muted">
+          {subtitle ?? "게임할 수 있는 날만 올리면 친구들과 겹치는 날이 바로 보여요."}
+        </p>
+      </div>
+
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-lg"
+        className="panel rise flex flex-col gap-3 p-6 sm:p-8"
+        style={{ animationDelay: "120ms" }}
       >
-        <h1 className="text-2xl font-bold">🎮 CyberPlay</h1>
-        <p className="mt-2 text-sm text-slate-500">
-          {subtitle ?? "친구들과 게임할 수 있는 날을 공유해보세요."}
-          <br />
-          닉네임과 4자리 비밀번호를 입력하면 시작됩니다.
-        </p>
+        <label className="font-semibold" htmlFor="nick">
+          닉네임
+        </label>
         <input
+          id="nick"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="닉네임 (예: 진원)"
+          placeholder="예: 진원"
           maxLength={12}
           autoFocus
-          className="mt-6 w-full rounded-lg border border-slate-300 px-4 py-3 text-base outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+          autoComplete="nickname"
+          className="field"
         />
+        <label className="mt-2 font-semibold" htmlFor="pin">
+          비밀번호 4자리
+        </label>
         <input
+          id="pin"
           type="password"
           inputMode="numeric"
           pattern="\d*"
           value={pin}
           onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
-          placeholder="비밀번호 4자리 (숫자)"
+          placeholder="••••"
           maxLength={4}
-          className="mt-3 w-full rounded-lg border border-slate-300 px-4 py-3 text-base tracking-widest outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+          className="field text-2xl tracking-[0.6em]"
         />
-        <p className="mt-2 text-xs text-slate-400">
-          처음 쓰는 닉네임이면 이 비밀번호로 등록되고, 기존 닉네임은 비밀번호가 일치해야 사용할 수
-          있어요.
+        <p className="text-sm text-muted">
+          처음 쓰는 닉네임이면 이 비밀번호로 만들어지고, 이미 있는 닉네임은 비밀번호가 맞아야 들어가요.
         </p>
-        {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-4 w-full rounded-lg bg-indigo-600 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
-        >
-          {busy ? "확인 중..." : "시작하기"}
+        {error && (
+          <p className="text-danger" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={busy} className="btn btn-accent mt-2 py-3.5 text-base">
+          {busy ? "확인 중" : "시작하기"}
         </button>
       </form>
     </main>

@@ -1,145 +1,141 @@
 "use client";
 
-import { monthGrid, toDateKey, WEEKDAYS } from "@/lib/dates";
+import { ChevronLeftIcon, ChevronRightIcon } from "@animateicons/react/lucide";
+import { toDateKey, WEEKDAYS } from "@/lib/dates";
+import { groupByGame } from "@/lib/match";
 import type { GameEvent } from "@/types/planner";
-import EventChip from "./EventChip";
+import IconButton from "./IconButton";
 
 interface Props {
   year: number;
   /** 0-11 */
   month: number;
+  cells: Date[];
   eventsByDate: Map<string, GameEvent[]>;
   selectedDate: string;
-  memberId: string;
   onSelectDate: (dateKey: string) => void;
-  onEventClick: (event: GameEvent) => void;
   onPrev: () => void;
   onNext: () => void;
   onToday: () => void;
 }
 
-const MAX_CHIPS = 3;
+const MAX_SLOTS = 3;
 
 export default function Calendar({
   year,
   month,
+  cells,
   eventsByDate,
   selectedDate,
-  memberId,
   onSelectDate,
-  onEventClick,
   onPrev,
   onNext,
   onToday,
 }: Props) {
-  const cells = monthGrid(year, month);
   const todayKey = toDateKey(new Date());
 
-  const navBtn =
-    "rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100";
-
   return (
-    <div className="rounded-2xl bg-white p-3 shadow-sm sm:p-4">
-      {/* 월 네비게이션 */}
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-xl font-bold sm:text-2xl">
-          {year}년 {month + 1}월
+    <section className="panel p-3 sm:p-5" aria-label={`${year}년 ${month + 1}월 달력`}>
+      <div className="mb-4 flex items-end justify-between gap-3 px-1">
+        <h2 className="text-4xl leading-none font-bold tracking-tight sm:text-6xl">
+          {month + 1}월
+          <span className="ml-2 text-lg font-semibold text-muted sm:text-2xl">{year}</span>
         </h2>
         <div className="flex gap-1.5">
-          <button type="button" className={navBtn} onClick={onPrev} aria-label="이전 달">
-            ◀
-          </button>
-          <button type="button" className={navBtn} onClick={onToday}>
+          <IconButton icon={ChevronLeftIcon} aria-label="이전 달" onClick={onPrev} />
+          <button type="button" className="btn btn-soft" onClick={onToday}>
             오늘
           </button>
-          <button type="button" className={navBtn} onClick={onNext} aria-label="다음 달">
-            ▶
-          </button>
+          <IconButton icon={ChevronRightIcon} aria-label="다음 달" onClick={onNext} />
         </div>
       </div>
 
-      {/* PC에서 한 칸이 최소 120px이 되도록, 좁은 창에서는 달력만 가로 스크롤 */}
-      <div className="overflow-x-auto">
-        <div className="sm:min-w-[840px]">
-      {/* 요일 헤더 */}
-      <div className="grid grid-cols-7 border-b border-slate-200 pb-1 text-center text-base font-semibold text-slate-500">
+      <div className="grid grid-cols-7 gap-1 pb-1 text-center text-xs font-semibold text-muted sm:text-sm">
         {WEEKDAYS.map((d, i) => (
-          <div key={d} className={i === 0 ? "text-red-500" : i === 6 ? "text-blue-500" : ""}>
+          <div key={d} className={i === 0 ? "text-danger" : ""}>
             {d}
           </div>
         ))}
       </div>
 
-      {/* 날짜 그리드 */}
-      <div className="grid grid-cols-7">
+      <div className="grid grid-cols-7 gap-1">
         {cells.map((cell) => {
           const key = toDateKey(cell);
           const inMonth = cell.getMonth() === month;
           const isToday = key === todayKey;
           const isSelected = key === selectedDate;
-          const dayEvents = eventsByDate.get(key) ?? [];
-          const extraCount = dayEvents.length - MAX_CHIPS;
-          const dotColors = [...new Set(dayEvents.map((e) => e.game.color))].slice(0, 4);
+          const slots = groupByGame(eventsByDate.get(key) ?? []);
+          const best = slots[0]?.people ?? 0;
 
           return (
-            <div
+            <button
+              type="button"
               key={key}
-              role="button"
-              tabIndex={0}
               onClick={() => onSelectDate(key)}
-              onKeyDown={(e) => e.key === "Enter" && onSelectDate(key)}
-              className={`min-h-16 cursor-pointer border-b border-r border-slate-100 p-1 transition last:border-r-0 sm:min-h-32 ${
-                inMonth ? "" : "bg-slate-50 opacity-40"
-              } ${isSelected ? "ring-2 ring-inset ring-indigo-400" : "hover:bg-slate-50"}`}
+              aria-pressed={isSelected}
+              aria-label={`${cell.getMonth() + 1}월 ${cell.getDate()}일, 일정 ${slots.length}개`}
+              className={`group relative flex min-h-16 flex-col items-stretch rounded-2xl p-1.5 text-left transition duration-300 ease-snap active:scale-[0.97] sm:min-h-32 sm:p-2 ${
+                inMonth ? "bg-surface-2/60 hover:bg-surface-2" : "opacity-35 hover:opacity-60"
+              } ${isSelected ? "ring-2 ring-ink" : ""}`}
             >
-              <span
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-[15px] sm:text-lg ${
-                  isToday
-                    ? "bg-indigo-600 font-bold text-white"
-                    : cell.getDay() === 0
-                      ? "text-red-500"
-                      : cell.getDay() === 6
-                        ? "text-blue-500"
-                        : "text-slate-700"
-                }`}
-              >
-                {cell.getDate()}
+              <span className="flex items-center justify-between">
+                <span
+                  className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-sm font-semibold sm:h-8 sm:min-w-8 sm:text-base ${
+                    isToday ? "bg-ink text-ground" : cell.getDay() === 0 ? "text-danger" : ""
+                  }`}
+                >
+                  {cell.getDate()}
+                </span>
+                {best >= 2 && (
+                  <span className="hidden rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-on-accent sm:inline">
+                    {best}명
+                  </span>
+                )}
               </span>
 
-              {/* PC: 일정 칩 */}
-              <div className="mt-0.5 hidden space-y-0.5 sm:block">
-                {dayEvents.slice(0, MAX_CHIPS).map((ev) => (
-                  <EventChip
-                    key={ev.id}
-                    event={ev}
-                    isMine={ev.member_id === memberId}
-                    onClick={() => (ev.member_id === memberId ? onEventClick(ev) : onSelectDate(key))}
-                  />
-                ))}
-                {extraCount > 0 && (
-                  <p className="px-1 text-sm text-slate-400">+{extraCount}개 더</p>
-                )}
-              </div>
-
-              {/* 모바일: 게임 색상 점 */}
-              {dayEvents.length > 0 && (
-                <div className="mt-0.5 flex items-center gap-0.5 sm:hidden">
-                  {dotColors.map((color) => (
+              {/* PC: 게임별 한 줄 */}
+              <span className="mt-1 hidden flex-col gap-1 sm:flex">
+                {slots.slice(0, MAX_SLOTS).map((s) => (
+                  <span
+                    key={s.game.id}
+                    className="flex items-center gap-1.5 truncate rounded-lg px-1.5 py-1 text-xs leading-tight"
+                    style={{ backgroundColor: `${s.game.color}22` }}
+                    title={`${s.game.name} · ${s.events.map((e) => e.member.name).join(", ")}`}
+                  >
                     <span
-                      key={color}
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: s.game.color }}
+                    />
+                    <span className="truncate">
+                      <span className="font-semibold">{s.game.name}</span>{" "}
+                      <span className="text-muted">{s.people}</span>
+                    </span>
+                  </span>
+                ))}
+                {slots.length > MAX_SLOTS && (
+                  <span className="px-1.5 text-xs text-muted">+{slots.length - MAX_SLOTS}</span>
+                )}
+              </span>
+
+              {/* 모바일: 게임 색 점 + 같이 할 수 있으면 형광 막대 */}
+              {slots.length > 0 && (
+                <span className="mt-auto mb-1.5 flex flex-wrap items-center gap-0.5 sm:hidden">
+                  {slots.slice(0, 4).map((s) => (
+                    <span
+                      key={s.game.id}
                       className="h-1.5 w-1.5 rounded-full"
-                      style={{ backgroundColor: color }}
+                      style={{ backgroundColor: s.game.color }}
                     />
                   ))}
-                  <span className="text-[10px] text-slate-400">{dayEvents.length}</span>
-                </div>
+                </span>
               )}
-            </div>
+              {best >= 2 && (
+                <span className="absolute inset-x-2 bottom-1 h-[3px] rounded-full bg-accent sm:hidden" />
+              )}
+            </button>
           );
         })}
       </div>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }

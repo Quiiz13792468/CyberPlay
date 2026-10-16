@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import Sheet from "./Sheet";
 
 interface MemberRow {
   joined_at: string;
@@ -34,57 +35,47 @@ export default function MemberListModal({ groupId, groupName, myMemberId, onClos
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center"
-      onClick={onClose}
+    <Sheet
+      title={rows ? `멤버 ${rows.length}명` : "멤버"}
+      subtitle={groupName}
+      onClose={onClose}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl"
-      >
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold">
-            👥 멤버
-            <span className="ml-2 text-sm font-normal text-slate-500">{groupName}</span>
-          </h3>
-          {rows && <span className="text-sm text-slate-400">{rows.length}명</span>}
-        </div>
-
-        {rows === null ? (
-          <p className="mt-4 text-sm text-slate-400">불러오는 중...</p>
-        ) : rows.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-400">아직 멤버가 없어요.</p>
-        ) : (
-          <ul className="mt-3 max-h-80 divide-y divide-slate-100 overflow-y-auto">
-            {rows.map((row) => (
-              <li key={row.member.id} className="flex items-center gap-3 py-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-600">
-                  {row.member.name.slice(0, 1)}
+      {rows === null ? (
+        <p className="mt-6 text-muted">불러오는 중</p>
+      ) : rows.length === 0 ? (
+        <p className="mt-6 text-muted">아직 멤버가 없어요.</p>
+      ) : (
+        <ul className="mt-5 flex flex-col gap-1">
+          {rows.map((row, i) => (
+            <li
+              key={row.member.id}
+              className="rise flex items-center gap-3 rounded-2xl p-2"
+              style={{ animationDelay: `${i * 50}ms` }}
+            >
+              <span
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold ${
+                  row.member.id === myMemberId ? "bg-accent text-on-accent" : "bg-surface-2"
+                }`}
+              >
+                {row.member.name.slice(0, 1)}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">
+                  {row.member.name}
+                  {row.member.id === myMemberId && (
+                    <span className="ml-1 text-sm font-normal text-muted">나</span>
+                  )}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">
-                    {row.member.name}
-                    {row.member.id === myMemberId && (
-                      <span className="ml-1.5 rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-600">
-                        나
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-xs text-slate-400">{joinedLabel(row.joined_at)}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+                <span className="block text-sm text-muted">{joinedLabel(row.joined_at)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-5 w-full rounded-lg border border-slate-300 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
-        >
-          닫기
-        </button>
-      </div>
-    </div>
+      <button type="button" onClick={onClose} className="btn btn-soft mt-6 w-full">
+        닫기
+      </button>
+    </Sheet>
   );
 }

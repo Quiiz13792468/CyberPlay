@@ -1,15 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import { dateHeading, formatTime } from "@/lib/dates";
+import { dateHeading, formatTime, fromDateKey, weekOf, WEEKDAYS } from "@/lib/dates";
 import type { Game, GameEvent } from "@/types/planner";
+import Sheet from "./Sheet";
 
 const NEW_GAME = "__new__";
 
-interface SaveInput {
+/** 시간 프리셋. null이면 종일 */
+const PRESETS: { label: string; range: [string, string] | null }[] = [
+  { label: "종일", range: null },
+  { label: "오후", range: ["13:00", "18:00"] },
+  { label: "저녁", range: ["19:00", "23:00"] },
+  { label: "밤", range: ["21:00", "23:59"] },
+];
+const CUSTOM = "직접";
+
+export interface SaveInput {
   game_id: string;
   start_time: string | null;
   end_time: string | null;
+  /** 신규 등록일 때만: 같은 내용으로 올릴 날짜들 */
+  dates: string[];
 }
 
 interface Props {
@@ -23,6 +35,13 @@ interface Props {
   onClose: () => void;
 }
 
+function initialPreset(event: GameEvent | null): string {
+  if (!event?.start_time && !event?.end_time) return "종일";
+  const s = formatTime(event?.start_time ?? null);
+  const e = formatTime(event?.end_time ?? null);
+  return PRESETS.find((p) => p.range?.[0] === s && p.range?.[1] === e)?.label ?? CUSTOM;
+}
+
 export default function EventModal({
   dateKey,
   event,
@@ -32,15 +51,20 @@ export default function EventModal({
   onDelete,
   onClose,
 }: Props) {
-  const [gameId, setGameId] = useState<string>(
-    event?.game_id ?? games[0]?.id ?? NEW_GAME
-  );
+  const [gameId, setGameId] = useState<string>(event?.game_id ?? games[0]?.id ?? NEW_GAME);
   const [newGameName, setNewGameName] = useState("");
-  const [timed, setTimed] = useState(Boolean(event?.start_time || event?.end_time));
+  const [preset, setPreset] = useState(initialPreset(event));
   const [start, setStart] = useState(formatTime(event?.start_time ?? null));
   const [end, setEnd] = useState(formatTime(event?.end_time ?? null));
+  const [dates, setDates] = useState<string[]>([dateKey]);
   const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const toggleDate = (key: string) =>
+    setDates((prev) =>
+      prev.includes(key) ? (prev.length > 1 ? prev.filter((d) => d !== key) : prev) : [...prev, key]
+    );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,156 +74,198 @@ export default function EventModal({
       setError("게임 이름을 입력해주세요.");
       return;
     }
-    // 종료 시간 미입력 시 그날 23:59까지로 자동 설정
-    const resolvedEnd = timed && start && !end ? "23:59" : end;
-    if (timed) {
+
+    let range: [string, string] | null;
+    if (preset === CUSTOM) {
       if (!start) {
         setError("시작 시간을 입력해주세요.");
         return;
       }
+      // 종료 시간 미입력 시 그날 23:59까지로 자동 설정
+      const resolvedEnd = end || "23:59";
       if (start >= resolvedEnd) {
-        setError("종료 시간은 시작 시간보다 늦어야 해요.");
+        setError("끝나는 시간은 시작보다 늦어야 해요.");
         return;
       }
+      range = [start, resolvedEnd];
+    } else {
+      range = PRESETS.find((p) => p.label === preset)?.range ?? null;
     }
 
     setBusy(true);
     try {
-      let resolvedGameId = gameId;
-      if (gameId === NEW_GAME) {
-        const game = await addGame(newGameName);
-        resolvedGameId = game.id;
-      }
+      const resolvedGameId = gameId === NEW_GAME ? (await addGame(newGameName)).id : gameId;
       await onSave({
         game_id: resolvedGameId,
-        start_time: timed ? start : null,
-        end_time: timed ? resolvedEnd : null,
+        start_time: range?.[0] ?? null,
+        end_time: range?.[1] ?? null,
+        dates: [...dates].sort(),
       });
       onClose();
     } catch {
-      setError("저장에 실패했어요. 잠시 후 다시 시도해주세요.");
+      setError("저장하지 못했어요. 잠시 후 다시 시도해주세요.");
       setBusy(false);
     }
   };
 
   const handleDelete = async () => {
     if (!onDelete) return;
-    if (!window.confirm("이 일정을 삭제할까요?")) return;
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      return;
+    }
     setBusy(true);
     try {
       await onDelete();
       onClose();
     } catch {
-      setError("삭제에 실패했어요.");
+      setError("삭제하지 못했어요.");
       setBusy(false);
     }
   };
 
+  const chip = (active: boolean) => `btn ${active ? "btn-primary" : "btn-soft"}`;
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center"
-      onClick={onClose}
+    <Sheet
+      title={event ? "일정 고치기" : "게임할 수 있어요"}
+      subtitle={dateHeading(dateKey)}
+      onClose={onClose}
     >
-      <form
-        onSubmit={handleSubmit}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl"
-      >
-        <h3 className="text-lg font-bold">
-          {event ? "일정 수정" : "일정 등록"}
-          <span className="ml-2 text-sm font-normal text-slate-500">{dateHeading(dateKey)}</span>
-        </h3>
-
-        {/* 게임 선택 */}
-        <label className="mt-5 block text-sm font-semibold text-slate-700">
-          게임
-          <select
-            value={gameId}
-            onChange={(e) => setGameId(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base outline-none focus:border-indigo-500"
-          >
+      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-6">
+        <fieldset>
+          <legend className="mb-2 font-semibold">어떤 게임</legend>
+          <div className="flex flex-wrap gap-2">
             {games.map((g) => (
-              <option key={g.id} value={g.id}>
+              <button
+                key={g.id}
+                type="button"
+                aria-pressed={gameId === g.id}
+                className={chip(gameId === g.id)}
+                onClick={() => setGameId(g.id)}
+              >
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: g.color }} />
                 {g.name}
-              </option>
+              </button>
             ))}
-            <option value={NEW_GAME}>➕ 새 게임 추가...</option>
-          </select>
-        </label>
-        {gameId === NEW_GAME && (
-          <input
-            type="text"
-            value={newGameName}
-            onChange={(e) => setNewGameName(e.target.value)}
-            placeholder="새 게임 이름 (예: 발로란트)"
-            maxLength={30}
-            autoFocus
-            className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base outline-none focus:border-indigo-500"
-          />
-        )}
-
-        {/* 시간 (선택) */}
-        <label className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
-          <input
-            type="checkbox"
-            checked={timed}
-            onChange={(e) => setTimed(e.target.checked)}
-            className="h-4 w-4 accent-indigo-600"
-          />
-          시간 지정 <span className="font-normal text-slate-400">(체크 안 하면 종일 가능)</span>
-        </label>
-        {timed && (
-          <p className="mt-2 text-xs text-slate-400">종료 시간을 비우면 23:59까지로 등록돼요.</p>
-        )}
-        {timed && (
-          <div className="mt-2 flex items-center gap-2">
-            <input
-              type="time"
-              value={start}
-              onChange={(e) => setStart(e.target.value)}
-              className="flex-1 rounded-lg border border-slate-300 px-3 py-2.5 text-base outline-none focus:border-indigo-500"
-            />
-            <span className="text-slate-400">~</span>
-            <input
-              type="time"
-              value={end}
-              onChange={(e) => setEnd(e.target.value)}
-              className="flex-1 rounded-lg border border-slate-300 px-3 py-2.5 text-base outline-none focus:border-indigo-500"
-            />
+            <button
+              type="button"
+              aria-pressed={gameId === NEW_GAME}
+              className={chip(gameId === NEW_GAME)}
+              onClick={() => setGameId(NEW_GAME)}
+            >
+              + 새 게임
+            </button>
           </div>
+          {gameId === NEW_GAME && (
+            <input
+              type="text"
+              value={newGameName}
+              onChange={(e) => setNewGameName(e.target.value)}
+              placeholder="게임 이름 (예: 발로란트)"
+              maxLength={30}
+              autoFocus
+              className="field mt-3"
+            />
+          )}
+        </fieldset>
+
+        <fieldset>
+          <legend className="mb-2 font-semibold">언제</legend>
+          <div className="flex flex-wrap gap-2">
+            {[...PRESETS.map((p) => p.label), CUSTOM].map((label) => {
+              const range = PRESETS.find((p) => p.label === label)?.range;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={preset === label}
+                  className={chip(preset === label)}
+                  onClick={() => setPreset(label)}
+                >
+                  {label}
+                  {range && <span className="opacity-60">{range[0].slice(0, 2)}–{range[1].slice(0, 2)}</span>}
+                </button>
+              );
+            })}
+          </div>
+          {preset === CUSTOM && (
+            <>
+              <div className="mt-3 flex items-center gap-2">
+                <input
+                  type="time"
+                  value={start}
+                  onChange={(e) => setStart(e.target.value)}
+                  aria-label="시작 시간"
+                  className="field"
+                />
+                <span className="text-muted">~</span>
+                <input
+                  type="time"
+                  value={end}
+                  onChange={(e) => setEnd(e.target.value)}
+                  aria-label="끝나는 시간"
+                  className="field"
+                />
+              </div>
+              <p className="mt-2 text-sm text-muted">끝나는 시간을 비우면 23:59까지로 올라가요.</p>
+            </>
+          )}
+        </fieldset>
+
+        {!event && (
+          <fieldset>
+            <legend className="mb-2 font-semibold">
+              같은 주 다른 날도 <span className="font-normal text-muted">{dates.length}일</span>
+            </legend>
+            <div className="grid grid-cols-7 gap-1">
+              {weekOf(dateKey).map((key) => {
+                const d = fromDateKey(key);
+                const on = dates.includes(key);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggleDate(key)}
+                    className={`flex flex-col items-center rounded-2xl py-2 transition duration-300 ease-snap active:scale-95 ${
+                      on ? "bg-accent text-on-accent" : "bg-surface-2 text-ink"
+                    }`}
+                  >
+                    <span className="text-xs">{WEEKDAYS[d.getDay()]}</span>
+                    <span className="text-lg font-bold">{d.getDate()}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
         )}
 
-        {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
+        {error && (
+          <p className="text-danger" role="alert">
+            {error}
+          </p>
+        )}
 
-        {/* 버튼 */}
-        <div className="mt-6 flex gap-2">
+        <div className="flex gap-2">
           {event && onDelete && (
             <button
               type="button"
               onClick={handleDelete}
               disabled={busy}
-              className="rounded-lg border border-red-300 px-4 py-2.5 text-sm font-semibold text-red-500 transition hover:bg-red-50 disabled:opacity-50"
+              className={`btn ${confirmDelete ? "bg-danger text-white" : "btn-soft text-danger"}`}
             >
-              삭제
+              {confirmDelete ? "한 번 더 누르면 삭제" : "삭제"}
             </button>
           )}
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={busy}
-            className="ml-auto rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
-          >
-            취소
+          <button type="button" onClick={onClose} disabled={busy} className="btn btn-soft ml-auto">
+            닫기
           </button>
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
-          >
-            {busy ? "저장 중..." : event ? "수정" : "등록"}
+          <button type="submit" disabled={busy} className="btn btn-accent px-6">
+            {busy ? "저장 중" : event ? "저장" : dates.length > 1 ? `${dates.length}일 올리기` : "올리기"}
           </button>
         </div>
       </form>
-    </div>
+    </Sheet>
   );
 }

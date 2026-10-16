@@ -1,19 +1,29 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ArrowRightIcon, PlusIcon, UserRoundIcon } from "@animateicons/react/lucide";
 import AdSlot from "@/components/AdSlot";
+import IconButton from "@/components/IconButton";
 import NicknameGate from "@/components/NicknameGate";
 import SetupNotice from "@/components/SetupNotice";
 import { useMyGroups } from "@/features/useGroups";
 import { useMember } from "@/features/useMember";
 import { isSupabaseConfigured } from "@/lib/supabase";
 
+/** 초대 링크 전체나 코드만 붙여넣어도 코드만 뽑는다 */
+function parseInviteCode(input: string): string {
+  const trimmed = input.trim();
+  return trimmed.match(/invite\/([^/?#\s]+)/)?.[1] ?? trimmed;
+}
+
 export default function HomePage() {
+  const router = useRouter();
   const { member, loaded, register, logout } = useMember();
   const { groups, loading, createGroup } = useMyGroups(member?.id);
-  const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
+  const [invite, setInvite] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,84 +41,65 @@ export default function HomePage() {
     setBusy(true);
     setError(null);
     try {
-      await createGroup(name);
-      setNewName("");
-      setCreating(false);
+      const g = await createGroup(name);
+      router.push(`/g/${g.id}`);
     } catch {
-      setError("모임 생성에 실패했어요. 잠시 후 다시 시도해주세요.");
+      setError("모임을 만들지 못했어요. 잠시 후 다시 시도해주세요.");
+      setBusy(false);
     }
-    setBusy(false);
+  };
+
+  const handleJoin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = parseInviteCode(invite);
+    if (code) router.push(`/invite/${encodeURIComponent(code)}`);
   };
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-4 pb-10">
-      {/* 헤더 */}
+    <div className="mx-auto min-h-dvh max-w-5xl px-4 pb-16 sm:px-8">
       <header className="flex items-center justify-between py-5">
-        <h1 className="text-2xl font-extrabold tracking-tight">🎮 CyberPlay</h1>
-        <button
-          type="button"
+        <span className="text-lg font-bold">CyberPlay</span>
+        <IconButton
+          icon={UserRoundIcon}
+          label={member.name}
+          title="닉네임 바꾸기"
           onClick={() => {
-            if (window.confirm("닉네임을 변경할까요? (등록한 일정은 유지됩니다)")) logout();
+            if (window.confirm("닉네임을 바꿀까요? 올린 일정은 그대로 남아요.")) logout();
           }}
-          className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
-          title="닉네임 변경"
-        >
-          👤 {member.name}
-        </button>
+        />
       </header>
 
-      {/* 내 모임 리스트 */}
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
-        <div className="flex items-center justify-between">
-          <h2 className="font-bold">내 모임</h2>
-          <button
-            type="button"
-            onClick={() => setCreating((v) => !v)}
-            className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
-          >
-            + 새 모임
-          </button>
-        </div>
+      <h1 className="rise mt-8 text-[clamp(2.75rem,8vw,6rem)] leading-[0.95] font-bold tracking-[-0.04em] sm:mt-14">
+        {member.name}님의 모임
+      </h1>
 
-        {creating && (
-          <form onSubmit={handleCreate} className="mt-3 flex gap-2">
-            <input
-              type="text"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              placeholder="모임 이름 (예: 롤 5인방)"
-              maxLength={20}
-              autoFocus
-              className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-base outline-none focus:border-indigo-500"
-            />
-            <button
-              type="submit"
-              disabled={busy}
-              className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
-            >
-              만들기
-            </button>
-          </form>
-        )}
-        {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
-
+      <section className="mt-10 sm:mt-14" aria-label="내 모임">
         {loading ? (
-          <p className="mt-4 text-sm text-slate-400">불러오는 중...</p>
+          <p className="text-muted">불러오는 중</p>
         ) : groups.length === 0 ? (
-          <p className="mt-4 text-sm leading-relaxed text-slate-400">
-            아직 참여한 모임이 없어요.
-            <br />새 모임을 만들거나, 친구에게 받은 초대 링크로 참여해보세요.
+          <p className="max-w-md text-lg text-muted">
+            아직 참여한 모임이 없어요. 아래에서 새로 만들거나 친구에게 받은 초대 링크를 붙여넣어
+            보세요.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-100">
-            {groups.map((g) => (
-              <li key={g.id}>
+          <ul className="flex flex-col gap-2">
+            {groups.map((g, i) => (
+              <li key={g.id} className="rise" style={{ animationDelay: `${60 + i * 60}ms` }}>
                 <Link
                   href={`/g/${g.id}`}
-                  className="flex items-center justify-between rounded-lg px-2 py-3.5 transition hover:bg-slate-50"
+                  className="group panel flex items-center gap-4 p-5 transition duration-300 ease-snap hover:bg-surface-2 active:scale-[0.99] sm:p-7"
                 >
-                  <span className="font-medium">📅 {g.name}</span>
-                  <span className="text-slate-400">→</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-2xl font-bold tracking-tight sm:text-4xl">
+                      {g.name}
+                    </span>
+                    {g.memberCount != null && (
+                      <span className="mt-1 block text-muted">멤버 {g.memberCount}명</span>
+                    )}
+                  </span>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent transition duration-300 ease-snap group-hover:translate-x-1">
+                    <ArrowRightIcon size={22} />
+                  </span>
                 </Link>
               </li>
             ))}
@@ -116,8 +107,45 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* 광고 */}
-      <div className="mt-6">
+      <section className="mt-10 grid gap-3 sm:grid-cols-2">
+        <form onSubmit={handleCreate} className="panel flex flex-col gap-3 p-6">
+          <h2 className="text-xl font-bold">새 모임 만들기</h2>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="예: 롤 5인방"
+              maxLength={20}
+              aria-label="모임 이름"
+              className="field"
+            />
+            <IconButton icon={PlusIcon} type="submit" variant="primary" disabled={busy} aria-label="만들기" />
+          </div>
+          {error && (
+            <p className="text-danger" role="alert">
+              {error}
+            </p>
+          )}
+        </form>
+
+        <form onSubmit={handleJoin} className="panel flex flex-col gap-3 p-6">
+          <h2 className="text-xl font-bold">초대받은 모임 들어가기</h2>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={invite}
+              onChange={(e) => setInvite(e.target.value)}
+              placeholder="초대 링크나 코드"
+              aria-label="초대 링크나 코드"
+              className="field"
+            />
+            <IconButton icon={ArrowRightIcon} type="submit" variant="primary" disabled={!invite.trim()} aria-label="들어가기" />
+          </div>
+        </form>
+      </section>
+
+      <div className="mt-10">
         <AdSlot />
       </div>
     </div>

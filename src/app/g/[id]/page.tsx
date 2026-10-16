@@ -2,19 +2,29 @@
 
 import Link from "next/link";
 import { use, useEffect, useMemo, useState } from "react";
+import {
+  CalendarPlusIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  LinkIcon,
+  UsersIcon,
+} from "@animateicons/react/lucide";
 import AdSlot from "@/components/AdSlot";
 import Calendar from "@/components/Calendar";
 import DayDetail from "@/components/DayDetail";
-import EventModal from "@/components/EventModal";
+import EventModal, { type SaveInput } from "@/components/EventModal";
 import GameFilter from "@/components/GameFilter";
+import IconButton from "@/components/IconButton";
+import MatchList from "@/components/MatchList";
 import MemberListModal from "@/components/MemberListModal";
 import NicknameGate from "@/components/NicknameGate";
 import SetupNotice from "@/components/SetupNotice";
+import StatusScreen, { Loading } from "@/components/StatusScreen";
 import { useEvents } from "@/features/useEvents";
 import { useGames } from "@/features/useGames";
 import { fetchGroup, isGroupMember, joinGroup } from "@/features/useGroups";
 import { useMember } from "@/features/useMember";
-import { toDateKey } from "@/lib/dates";
+import { dateHeading, monthGrid, toDateKey } from "@/lib/dates";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import type { GameEvent, Group } from "@/types/planner";
 
@@ -35,12 +45,13 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
   const [copied, setCopied] = useState(false);
   const [showMembers, setShowMembers] = useState(false);
 
+  const cells = useMemo(() => monthGrid(cursor.year, cursor.month), [cursor]);
   const { member, loaded, register, logout } = useMember();
   const { games, addGame } = useGames(membership === "member" ? groupId : null);
-  const { events, loading, addEvent, updateEvent, deleteEvent } = useEvents(
+  const { events, loading, addEvents, updateEvent, deleteEvent } = useEvents(
     membership === "member" ? groupId : null,
-    cursor.year,
-    cursor.month
+    toDateKey(cells[0]),
+    toDateKey(cells[cells.length - 1])
   );
 
   useEffect(() => {
@@ -49,9 +60,7 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
 
   useEffect(() => {
     if (!member) return;
-    void isGroupMember(groupId, member.id).then((ok) =>
-      setMembership(ok ? "member" : "none")
-    );
+    void isGroupMember(groupId, member.id).then((ok) => setMembership(ok ? "member" : "none"));
   }, [groupId, member]);
 
   const counts = useMemo(() => {
@@ -60,68 +69,35 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
     return c;
   }, [events]);
 
-  const filteredEvents = useMemo(
-    () => (filter === "all" ? events : events.filter((ev) => ev.game_id === filter)),
-    [events, filter]
-  );
-
   const eventsByDate = useMemo(() => {
     const map = new Map<string, GameEvent[]>();
-    for (const ev of filteredEvents) {
-      const list = map.get(ev.date) ?? [];
-      list.push(ev);
-      map.set(ev.date, list);
+    for (const ev of events) {
+      if (filter !== "all" && ev.game_id !== filter) continue;
+      map.set(ev.date, [...(map.get(ev.date) ?? []), ev]);
     }
     return map;
-  }, [filteredEvents]);
+  }, [events, filter]);
 
   if (!isSupabaseConfigured) return <SetupNotice />;
   if (!loaded) return null;
   if (!member) return <NicknameGate onSubmit={register} />;
-
-  if (group === "loading" || membership === "loading") {
-    return <p className="py-20 text-center text-sm text-slate-400">불러오는 중...</p>;
-  }
-
-  if (!group) {
-    return (
-      <main className="flex min-h-dvh items-center justify-center p-6">
-        <div className="max-w-sm rounded-2xl bg-white p-8 text-center shadow-lg">
-          <p className="font-semibold">모임을 찾을 수 없어요.</p>
-          <Link
-            href="/"
-            className="mt-4 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-          >
-            홈으로 이동
-          </Link>
-        </div>
-      </main>
-    );
-  }
+  if (group === "loading" || membership === "loading") return <Loading />;
+  if (!group) return <StatusScreen title="모임을 찾을 수 없어요" home />;
 
   if (membership === "none") {
     return (
-      <main className="flex min-h-dvh items-center justify-center p-6">
-        <div className="max-w-sm rounded-2xl bg-white p-8 text-center shadow-lg">
-          <p className="text-2xl">🎮</p>
-          <p className="mt-2 font-semibold">
-            <span className="text-indigo-600">{group.name}</span> 모임에 참여할까요?
-          </p>
-          <button
-            type="button"
-            onClick={async () => {
-              await joinGroup(group.id, member.id);
-              setMembership("member");
-            }}
-            className="mt-4 w-full rounded-lg bg-indigo-600 py-2.5 font-semibold text-white hover:bg-indigo-700"
-          >
-            참여하기
-          </button>
-          <Link href="/" className="mt-3 inline-block text-sm text-slate-400 hover:underline">
-            홈으로 이동
-          </Link>
-        </div>
-      </main>
+      <StatusScreen title={`${group.name}에 들어갈까요?`} home>
+        <button
+          type="button"
+          onClick={async () => {
+            await joinGroup(group.id, member.id);
+            setMembership("member");
+          }}
+          className="btn btn-accent mt-6 w-full py-3.5 text-base"
+        >
+          참여하기
+        </button>
+      </StatusScreen>
     );
   }
 
@@ -130,21 +106,45 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
     setCursor({ year: d.getFullYear(), month: d.getMonth() });
   };
 
-  const handleSave = async (input: {
-    game_id: string;
-    start_time: string | null;
-    end_time: string | null;
-  }) => {
+  const selectDate = (key: string) => {
+    setSelectedDate(key);
+    const [y, m] = key.split("-").map(Number);
+    if (y !== cursor.year || m - 1 !== cursor.month) setCursor({ year: y, month: m - 1 });
+  };
+
+  const handleSave = async ({ dates, ...input }: SaveInput) => {
     if (!modal) return;
     if (modal.event) {
       await updateEvent(modal.event.id, input);
     } else {
-      await addEvent({ ...input, group_id: group.id, member_id: member.id, date: modal.dateKey });
+      await addEvents(
+        dates.map((date) => ({ ...input, group_id: group.id, member_id: member.id, date }))
+      );
     }
   };
 
-  const copyInviteLink = async () => {
+  const handleJoin = (ev: GameEvent) =>
+    addEvents([
+      {
+        group_id: group.id,
+        member_id: member.id,
+        game_id: ev.game_id,
+        date: ev.date,
+        start_time: ev.start_time,
+        end_time: ev.end_time,
+      },
+    ]);
+
+  const shareInvite = async () => {
     const url = `${window.location.origin}/invite/${group.invite_code}`;
+    if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ title: `${group.name} 모임 초대`, url });
+        return;
+      } catch {
+        // 공유 창을 닫으면 복사로 넘어간다
+      }
+    }
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -155,96 +155,83 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
   };
 
   return (
-    <div className="mx-auto min-h-dvh max-w-7xl px-3 pb-10 sm:px-6">
-      {/* 헤더 */}
-      <header className="flex items-center justify-between gap-2 py-4">
-        <div className="flex min-w-0 items-center gap-2">
-          <Link
-            href="/"
-            className="shrink-0 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
-            title="홈으로"
-          >
-            🏠 홈
-          </Link>
-          <h1 className="truncate text-lg font-extrabold tracking-tight sm:text-2xl">
-            {group.name}
-          </h1>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setShowMembers(true)}
-            className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
-            title="멤버 목록"
-          >
-            👥 멤버
-          </button>
-          <button
-            type="button"
-            onClick={copyInviteLink}
-            className="rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-600 transition hover:bg-indigo-100"
-            title="초대 링크 복사"
-          >
-            {copied ? "✅ 복사됨!" : "🔗 초대"}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm("닉네임을 변경할까요? (등록한 일정은 유지됩니다)")) logout();
-            }}
-            className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
-            title="닉네임 변경"
-          >
-            👤 {member.name}
-          </button>
-        </div>
+    <div className="mx-auto min-h-dvh max-w-[1400px] px-3 pb-28 sm:px-6 lg:pb-12">
+      <header className="flex items-center gap-2 py-4">
+        <Link href="/" className="btn btn-soft btn-icon" aria-label="내 모임으로">
+          <ChevronLeftIcon size={18} />
+        </Link>
+        <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight sm:text-3xl">
+          {group.name}
+        </h1>
+        <IconButton icon={UsersIcon} aria-label="멤버" onClick={() => setShowMembers(true)} />
+        <IconButton
+          icon={copied ? CheckIcon : LinkIcon}
+          label={copied ? "복사됨" : "초대"}
+          variant="accent"
+          onClick={shareInvite}
+        />
+        <button
+          type="button"
+          className="btn btn-soft hidden sm:inline-flex"
+          title="닉네임 바꾸기"
+          onClick={() => {
+            if (window.confirm("닉네임을 바꿀까요? 올린 일정은 그대로 남아요.")) logout();
+          }}
+        >
+          {member.name}
+        </button>
       </header>
 
-      {/* 게임 필터 */}
       <GameFilter games={games} value={filter} onChange={setFilter} counts={counts} />
 
-      {/* 달력 + 일자별 스케줄: PC는 좌우 배치, 모바일은 상하 배치 */}
-      <div className="mt-3 lg:grid lg:grid-cols-[1fr_320px] lg:items-start lg:gap-4">
+      <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_380px] lg:items-start">
         <div>
           <Calendar
             year={cursor.year}
             month={cursor.month}
+            cells={cells}
             eventsByDate={eventsByDate}
             selectedDate={selectedDate}
-            memberId={member.id}
-            onSelectDate={setSelectedDate}
-            onEventClick={(ev) => setModal({ dateKey: ev.date, event: ev })}
+            onSelectDate={selectDate}
             onPrev={() => moveMonth(-1)}
             onNext={() => moveMonth(1)}
-            onToday={() => {
-              const now = new Date();
-              setCursor({ year: now.getFullYear(), month: now.getMonth() });
-              setSelectedDate(toDateKey(now));
-            }}
+            onToday={() => selectDate(toDateKey(new Date()))}
           />
           {loading && (
-            <p className="mt-2 text-center text-xs text-slate-400">불러오는 중...</p>
+            <p className="mt-2 text-center text-sm text-muted" role="status">
+              불러오는 중
+            </p>
           )}
         </div>
 
-        {/* 선택한 날짜 상세 (PC: 달력 오른쪽, 모바일: 달력 아래) */}
-        <div className="mt-4 lg:sticky lg:top-4 lg:mt-0">
+        <aside className="flex flex-col gap-3 lg:sticky lg:top-4">
           <DayDetail
             dateKey={selectedDate}
             events={eventsByDate.get(selectedDate) ?? []}
             memberId={member.id}
             onAdd={() => setModal({ dateKey: selectedDate, event: null })}
             onEdit={(ev) => setModal({ dateKey: ev.date, event: ev })}
+            onJoin={handleJoin}
           />
-        </div>
+          <MatchList month={cursor.month} eventsByDate={eventsByDate} onSelectDate={selectDate} />
+        </aside>
       </div>
 
-      {/* 광고 */}
-      <div className="mt-6">
+      <div className="mt-8">
         <AdSlot />
       </div>
 
-      {/* 멤버 목록 모달 */}
+      {/* 모바일: 엄지 닿는 곳에 등록 버튼 */}
+      <div className="fixed inset-x-0 bottom-0 z-40 bg-ground/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+        <IconButton
+          icon={CalendarPlusIcon}
+          label={`${dateHeading(selectedDate)} 일정 추가`}
+          variant="accent"
+          className="w-full py-3.5 text-base"
+          onClick={() => setModal({ dateKey: selectedDate, event: null })}
+        />
+      </div>
+
       {showMembers && (
         <MemberListModal
           groupId={group.id}
@@ -254,7 +241,6 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
         />
       )}
 
-      {/* 등록/수정 모달 */}
       {modal && (
         <EventModal
           dateKey={modal.dateKey}

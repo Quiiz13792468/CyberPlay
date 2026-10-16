@@ -1,9 +1,171 @@
 @import "tailwindcss";
 
+/* 색 토큰: 바탕 하나, 잉크 하나, 강조 하나. 면 구분은 선 대신 톤 차이로 한다. */
+:root {
+  color-scheme: light;
+  --ground: #efefeb;
+  --surface: #ffffff;
+  --surface-2: #e4e4df;
+  --ink: #121211;
+  --muted: #6a6a64;
+  --accent: #c4f03a;
+  --on-accent: #121211;
+  --danger: #d6342c;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ground: #0d0d0c;
+    --surface: #181817;
+    --surface-2: #252523;
+    --ink: #f1f1ec;
+    --muted: #93938b;
+    --danger: #ff6a5f;
+  }
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --ease-snap: var(--ease);
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+    "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-feature-settings: "tnum";
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition duration-300 ease-snap active:scale-[0.96] disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply bg-ink text-ground hover:opacity-85;
+  }
+  .btn-accent {
+    @apply bg-accent text-on-accent hover:brightness-95;
+  }
+  .btn-soft {
+    @apply bg-surface-2 text-ink hover:brightness-95;
+  }
+  .btn-icon {
+    @apply px-2.5;
+  }
+  .field {
+    @apply w-full rounded-2xl bg-surface-2 px-4 py-3 text-base text-ink transition outline-none placeholder:text-muted focus:ring-2 focus:ring-ink focus-visible:outline-none;
+  }
+  .panel {
+    @apply rounded-[28px] bg-surface;
+  }
+}
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* 시트(dialog): 모바일은 아래에서 올라오고, PC는 가운데에 뜬다 */
+dialog.sheet {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 30rem;
+  max-height: 92dvh;
+  border-radius: 28px 28px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0;
+  transition:
+    translate 0.45s var(--ease),
+    opacity 0.3s var(--ease),
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+  translate: 0 100%;
+}
+dialog.sheet[open] {
+  translate: 0 0;
+}
+@starting-style {
+  dialog.sheet[open] {
+    translate: 0 100%;
+  }
+}
+@media (min-width: 640px) {
+  dialog.sheet {
+    margin: auto;
+    border-radius: 28px;
+    translate: 0 24px;
+    opacity: 0;
+  }
+  dialog.sheet[open] {
+    translate: 0 0;
+    opacity: 1;
+  }
+  @starting-style {
+    dialog.sheet[open] {
+      translate: 0 24px;
+      opacity: 0;
+    }
+  }
+}
+dialog.sheet::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background 0.3s var(--ease),
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+}
+dialog.sheet[open]::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+@starting-style {
+  dialog.sheet[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}
+
+/* 등장: 섹션 안 요소가 차례로 떠오른다 */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+.rise {
+  animation: rise 0.6s var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  dialog.sheet,
+  dialog.sheet::backdrop {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

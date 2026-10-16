@@ -2,20 +2,19 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { monthRange } from "@/lib/dates";
 import type { EventInput, GameEvent } from "@/types/planner";
 
 const SELECT =
   "id, member_id, game_id, date, start_time, end_time, member:members(id, name), game:games(id, name, color)";
 
-export function useEvents(groupId: string | null, year: number, month: number) {
+/** from~to('YYYY-MM-DD') 범위 일정. 달력은 앞뒤 달 칸까지 보이므로 그리드 전체 범위를 넘긴다. */
+export function useEvents(groupId: string | null, from: string, to: string) {
   const [events, setEvents] = useState<GameEvent[]>([]);
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
     if (!supabase || !groupId) return;
     setLoading(true);
-    const { from, to } = monthRange(year, month);
     const { data } = await supabase
       .from("events")
       .select(SELECT)
@@ -26,16 +25,16 @@ export function useEvents(groupId: string | null, year: number, month: number) {
       .order("start_time", { ascending: true, nullsFirst: true });
     if (data) setEvents(data as unknown as GameEvent[]);
     setLoading(false);
-  }, [groupId, year, month]);
+  }, [groupId, from, to]);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
-  const addEvent = useCallback(
-    async (input: EventInput) => {
+  const addEvents = useCallback(
+    async (inputs: EventInput[]) => {
       if (!supabase) throw new Error("Supabase가 설정되지 않았습니다.");
-      const { error } = await supabase.from("events").insert(input);
+      const { error } = await supabase.from("events").insert(inputs);
       if (error) throw error;
       await refresh();
     },
@@ -62,5 +61,5 @@ export function useEvents(groupId: string | null, year: number, month: number) {
     [refresh]
   );
 
-  return { events, loading, addEvent, updateEvent, deleteEvent };
+  return { events, loading, addEvents, updateEvent, deleteEvent };
 }

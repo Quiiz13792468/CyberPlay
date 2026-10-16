@@ -13,6 +13,8 @@ export interface Group {
   id: string;
   name: string;
   invite_code: string;
+  /** 홈 목록에서만 채워진다 */
+  memberCount?: number;
 }
 
 export interface GameEvent {
