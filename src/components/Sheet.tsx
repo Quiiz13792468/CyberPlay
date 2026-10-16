@@ -9,7 +9,7 @@ interface Props {
   children: React.ReactNode;
 }
 
-/** 네이티브 <dialog> 시트. Esc·배경 클릭으로 닫히고 포커스 가둠은 브라우저가 처리한다. */
+/** 네이티브 <dialog> 시트. Esc와 배경 클릭으로 닫히고 포커스 가둠은 브라우저가 처리한다. */
 export default function Sheet({ title, subtitle, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 

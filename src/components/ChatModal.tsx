@@ -7,6 +7,7 @@ import { dateHeading, toDateKey } from "@/lib/dates";
 import { resizeImage } from "@/lib/image";
 import type { Member } from "@/types/planner";
 import Avatar from "./Avatar";
+import ImageViewer from "./ImageViewer";
 import IconButton from "./IconButton";
 import Sheet from "./Sheet";
 
@@ -31,13 +32,18 @@ export default function ChatModal({ groupId, groupName, member, onClose }: Props
   const [photo, setPhoto] = useState<{ blob: Blob; preview: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // 맨 아래를 보고 있을 때만 새 글, 사진이 늦게 뜰 때 따라 내려간다(위쪽 대화를 읽는 중이면 가만히 둔다)
+  const stickToBottom = useRef(true);
 
-  useEffect(() => {
+  const scrollToBottom = () => {
     const el = listRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [messages?.length]);
+    if (el && stickToBottom.current) el.scrollTop = el.scrollHeight;
+  };
+
+  useEffect(scrollToBottom, [messages?.length]);
 
   useEffect(() => {
     return () => {
@@ -63,6 +69,7 @@ export default function ChatModal({ groupId, groupName, member, onClose }: Props
     setBusy(true);
     setError(null);
     try {
+      stickToBottom.current = true;
       await send(text, photo?.blob);
       setText("");
       setPhoto(null);
@@ -78,7 +85,15 @@ export default function ChatModal({ groupId, groupName, member, onClose }: Props
   return (
     <Sheet title="채팅" subtitle={`${groupName} 멤버끼리만 보여요`} onClose={onClose}>
       <div className="mt-4 flex h-[58dvh] flex-col">
-        <div ref={listRef} className="flex-1 overflow-y-auto pr-1" aria-live="polite">
+        <div
+          ref={listRef}
+          className="flex-1 overflow-y-auto pr-1"
+          aria-live="polite"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+          }}
+        >
           {messages === null ? (
             <p className="text-muted">불러오는 중</p>
           ) : messages.length === 0 ? (
@@ -105,16 +120,22 @@ export default function ChatModal({ groupId, groupName, member, onClose }: Props
                           }`}
                         >
                           {m.image_url && (
-                            <a href={m.image_url} target="_blank" rel="noreferrer">
+                            <button
+                              type="button"
+                              className="block cursor-zoom-in"
+                              aria-label="사진 크게 보기"
+                              onClick={() => setViewing(m.image_url)}
+                            >
                               {/* 올릴 때 이미 줄여서 저장한 사진이라 next/image가 필요 없다 */}
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
                                 src={m.image_url}
                                 alt="올린 사진"
                                 loading="lazy"
+                                onLoad={scrollToBottom}
                                 className="max-h-64 max-w-full rounded-lg"
                               />
-                            </a>
+                            </button>
                           )}
                           {m.body && <span className={m.image_url ? "mt-1 block" : ""}>{m.body}</span>}
                         </div>
@@ -178,6 +199,7 @@ export default function ChatModal({ groupId, groupName, member, onClose }: Props
           />
         </form>
       </div>
+      {viewing && <ImageViewer src={viewing} onClose={() => setViewing(null)} />}
     </Sheet>
   );
 }

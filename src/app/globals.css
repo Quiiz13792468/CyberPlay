@@ -587,3 +587,59 @@ ul > li:nth-child(even) > .panel {
   border: 2px dashed var(--line);
   border-radius: 24px 30px 20px 28px / 28px 20px 30px 24px;
 }
+
+/* 사진 크게 보기: 전체 화면. 손가락 제스처를 직접 처리하므로 브라우저 기본 확대와 스크롤을 끈다 */
+dialog.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(10 10 12 / 0.94);
+  color: #fff;
+  overflow: hidden;
+}
+dialog.viewer::backdrop {
+  background: transparent;
+}
+.viewer-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: zoom-in;
+  user-select: none;
+}
+.viewer-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  will-change: transform;
+  pointer-events: none;
+}
+.viewer-close {
+  position: absolute;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: 0.75rem;
+  padding: 0.4rem 1rem;
+  border: 2px solid rgb(255 255 255 / 0.8);
+  border-radius: 14px 20px 12px 18px / 18px 12px 20px 14px;
+  background: rgb(0 0 0 / 0.5);
+  color: #fff;
+  cursor: pointer;
+}
+.viewer-hint {
+  position: absolute;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: rgb(255 255 255 / 0.6);
+  pointer-events: none;
+}

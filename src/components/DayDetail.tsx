@@ -16,7 +16,7 @@ interface Props {
   memberId: string;
   onAdd: () => void;
   onEdit: (event: GameEvent) => void;
-  /** 다른 사람 일정과 같은 게임·시간으로 내 일정을 바로 만든다 */
+  /** 다른 사람 일정과 같은 게임과 시간으로 내 일정을 바로 만든다 */
   onJoin: (event: GameEvent) => Promise<void>;
 }
 
@@ -36,7 +36,7 @@ export default function DayDetail({ dateKey, holiday, events, memberId, onAdd, o
   return (
     <section className="panel p-5 sm:p-6" aria-live="polite">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="reveal text-2xl font-bold tracking-tight">
+        <h3 className="reveal text-xl font-bold tracking-tight whitespace-nowrap">
           <span key={dateKey}>{dateHeading(dateKey)}</span>
         </h3>
         <IconButton icon={CalendarPlusIcon} label="일정 추가" variant="primary" onClick={onAdd} />

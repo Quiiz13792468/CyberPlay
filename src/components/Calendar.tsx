@@ -106,11 +106,6 @@ export default function Calendar({
                 >
                   {cell.getDate()}
                 </span>
-                {holiday && (
-                  <span className="mx-1 hidden min-w-0 flex-1 truncate text-left text-xs text-danger sm:inline">
-                    {holiday}
-                  </span>
-                )}
                 {best >= 2 && (
                   <span className="pop hidden rounded-full border border-on-accent/15 bg-accent px-2 py-0.5 text-xs font-bold text-on-accent sm:inline">
                     {best}명
@@ -118,20 +113,24 @@ export default function Calendar({
                 )}
               </span>
 
+              {holiday && (
+                <span className="hidden truncate px-1 text-left text-xs text-danger sm:block">{holiday}</span>
+              )}
+
               {/* PC: 게임별 한 줄 */}
               <span className="mt-1 hidden flex-col gap-1 sm:flex">
                 {slots.slice(0, MAX_SLOTS).map((s) => (
                   <span
                     key={s.game.id}
-                    className="flex items-center gap-1.5 truncate rounded-lg px-1.5 py-1 text-xs leading-tight"
+                    className="flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-xs leading-tight"
                     style={{ backgroundColor: `${s.game.color}22` }}
-                    title={`${s.game.name} · ${s.events.map((e) => e.member.name).join(", ")}`}
+                    title={`${s.game.name} / ${s.events.map((e) => e.member.name).join(", ")}`}
                   >
                     <span
                       className="h-2 w-2 shrink-0 rounded-full"
                       style={{ backgroundColor: s.game.color }}
                     />
-                    <span className="truncate">
+                    <span className="line-clamp-2 break-keep">
                       <span className="font-semibold">{s.game.name}</span>{" "}
                       <span className="text-muted">{s.people}</span>
                     </span>

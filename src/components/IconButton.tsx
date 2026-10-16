@@ -60,7 +60,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "accent" | "soft";
 }
 
-/** 아이콘 없는 글자 버튼. 번짐·구르는 라벨은 IconButton과 같다 */
+/** 아이콘 없는 글자 버튼. 번짐과 구르는 라벨은 IconButton과 같다 */
 export function Button({ children, variant = "soft", className = "", ...rest }: ButtonProps) {
   return (
     <button type="button" {...rest} className={`btn btn-${variant} ${className}`}>

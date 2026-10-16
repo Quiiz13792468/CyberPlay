@@ -52,7 +52,7 @@ export default function MatchList({ month, eventsByDate, onSelectDate }: Props) 
                     </span>
                     <span className="block truncate text-sm text-muted">
                       {[...new Set(slot.events.map((e) => e.member.name))].join(", ")}
-                      {slot.overlap && ` · ${slot.overlap}`}
+                      {slot.overlap && ` / ${slot.overlap}`}
                     </span>
                   </span>
                 </button>
