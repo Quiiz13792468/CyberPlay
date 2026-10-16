@@ -14,7 +14,7 @@ import Calendar from "@/components/Calendar";
 import DayDetail from "@/components/DayDetail";
 import EventModal, { type SaveInput } from "@/components/EventModal";
 import GameFilter from "@/components/GameFilter";
-import IconButton from "@/components/IconButton";
+import IconButton, { Button } from "@/components/IconButton";
 import MatchList from "@/components/MatchList";
 import MemberListModal from "@/components/MemberListModal";
 import NicknameGate from "@/components/NicknameGate";
@@ -87,16 +87,16 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
   if (membership === "none") {
     return (
       <StatusScreen title={`${group.name}에 들어갈까요?`} home>
-        <button
-          type="button"
+        <Button
+          variant="primary"
           onClick={async () => {
             await joinGroup(group.id, member.id);
             setMembership("member");
           }}
-          className="btn btn-accent mt-6 w-full py-3.5 text-base"
+          className="mt-6 h-13 w-full text-base"
         >
           참여하기
-        </button>
+        </Button>
       </StatusScreen>
     );
   }
@@ -160,8 +160,8 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
         <Link href="/" className="btn btn-soft btn-icon" aria-label="내 모임으로">
           <ChevronLeftIcon size={18} />
         </Link>
-        <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight sm:text-3xl">
-          {group.name}
+        <h1 className="reveal min-w-0 flex-1 text-xl font-bold tracking-tight sm:text-3xl">
+          <span className="truncate">{group.name}</span>
         </h1>
         <IconButton icon={UsersIcon} aria-label="멤버" onClick={() => setShowMembers(true)} />
         <IconButton
@@ -170,16 +170,15 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
           variant="accent"
           onClick={shareInvite}
         />
-        <button
-          type="button"
-          className="btn btn-soft hidden sm:inline-flex"
+        <Button
+          className="hidden sm:inline-flex"
           title="닉네임 바꾸기"
           onClick={() => {
             if (window.confirm("닉네임을 바꿀까요? 올린 일정은 그대로 남아요.")) logout();
           }}
         >
           {member.name}
-        </button>
+        </Button>
       </header>
 
       <GameFilter games={games} value={filter} onChange={setFilter} counts={counts} />
@@ -222,12 +221,12 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
       </div>
 
       {/* 모바일: 엄지 닿는 곳에 등록 버튼 */}
-      <div className="fixed inset-x-0 bottom-0 z-40 bg-ground/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ground/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
         <IconButton
           icon={CalendarPlusIcon}
           label={`${dateHeading(selectedDate)} 일정 추가`}
-          variant="accent"
-          className="w-full py-3.5 text-base"
+          variant="primary"
+          className="h-13 w-full text-base"
           onClick={() => setModal({ dateKey: selectedDate, event: null })}
         />
       </div>

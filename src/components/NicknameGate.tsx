@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { isValidPin } from "@/lib/pin";
+import { Button } from "./IconButton";
 
 interface Props {
   onSubmit: (name: string, pin: string) => Promise<unknown>;
@@ -45,8 +46,14 @@ export default function NicknameGate({ onSubmit, subtitle }: Props) {
       <div className="rise pt-10 lg:pt-0">
         <p className="text-lg font-bold">CyberPlay</p>
         <h1 className="mt-6 text-[clamp(3rem,9vw,7rem)] leading-[0.95] font-bold tracking-[-0.04em]">
-          같이 할 날,
-          <br />한 장에.
+          <span className="reveal">
+            <span>같이 할 날,</span>
+          </span>
+          <span className="reveal">
+            <span style={{ animationDelay: "90ms" }}>
+              한 장에<span className="text-brand">.</span>
+            </span>
+          </span>
         </h1>
         <p className="mt-6 max-w-md text-lg text-muted">
           {subtitle ?? "게임할 수 있는 날만 올리면 친구들과 겹치는 날이 바로 보여요."}
@@ -94,9 +101,9 @@ export default function NicknameGate({ onSubmit, subtitle }: Props) {
             {error}
           </p>
         )}
-        <button type="submit" disabled={busy} className="btn btn-accent mt-2 py-3.5 text-base">
+        <Button type="submit" variant="primary" disabled={busy} className="mt-2 h-13 text-base">
           {busy ? "확인 중" : "시작하기"}
-        </button>
+        </Button>
       </form>
     </main>
   );

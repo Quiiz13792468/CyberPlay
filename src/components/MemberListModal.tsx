@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { Button } from "./IconButton";
 import Sheet from "./Sheet";
 
 interface MemberRow {
@@ -54,7 +55,7 @@ export default function MemberListModal({ groupId, groupName, myMemberId, onClos
             >
               <span
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold ${
-                  row.member.id === myMemberId ? "bg-accent text-on-accent" : "bg-surface-2"
+                  row.member.id === myMemberId ? "bg-brand text-on-brand" : "border border-line bg-surface-2"
                 }`}
               >
                 {row.member.name.slice(0, 1)}
@@ -73,9 +74,9 @@ export default function MemberListModal({ groupId, groupName, myMemberId, onClos
         </ul>
       )}
 
-      <button type="button" onClick={onClose} className="btn btn-soft mt-6 w-full">
+      <Button onClick={onClose} className="mt-6 w-full">
         닫기
-      </button>
+      </Button>
     </Sheet>
   );
 }

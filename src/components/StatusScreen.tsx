@@ -13,7 +13,9 @@ export default function StatusScreen({ title, body, children, home }: Props) {
   return (
     <main className="flex min-h-dvh items-end p-4 sm:items-center sm:justify-center">
       <div className="panel rise w-full max-w-md p-8">
-        <p className="text-3xl leading-tight font-bold tracking-tight">{title}</p>
+        <p className="reveal text-3xl leading-tight font-bold tracking-tight">
+          <span>{title}</span>
+        </p>
         {body && <p className="mt-3 text-muted">{body}</p>}
         {children}
         {home && (

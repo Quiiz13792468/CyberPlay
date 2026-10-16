@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useIconHover } from "@animateicons/react";
 import { ArrowRightIcon, PlusIcon, UserRoundIcon } from "@animateicons/react/lucide";
 import AdSlot from "@/components/AdSlot";
 import IconButton from "@/components/IconButton";
 import NicknameGate from "@/components/NicknameGate";
 import SetupNotice from "@/components/SetupNotice";
 import { useMyGroups } from "@/features/useGroups";
+import type { Group } from "@/types/planner";
 import { useMember } from "@/features/useMember";
 import { isSupabaseConfigured } from "@/lib/supabase";
 
@@ -69,8 +71,15 @@ export default function HomePage() {
         />
       </header>
 
-      <h1 className="rise mt-8 text-[clamp(2.75rem,8vw,6rem)] leading-[0.95] font-bold tracking-[-0.04em] sm:mt-14">
-        {member.name}님의 모임
+      <h1 className="mt-8 text-[clamp(2.75rem,8vw,6rem)] leading-[0.95] font-bold tracking-[-0.04em] sm:mt-14">
+        <span className="reveal">
+          <span>{member.name}님의</span>
+        </span>
+        <span className="reveal">
+          <span style={{ animationDelay: "90ms" }}>
+            모임<span className="text-brand">.</span>
+          </span>
+        </span>
       </h1>
 
       <section className="mt-10 sm:mt-14" aria-label="내 모임">
@@ -84,23 +93,8 @@ export default function HomePage() {
         ) : (
           <ul className="flex flex-col gap-2">
             {groups.map((g, i) => (
-              <li key={g.id} className="rise" style={{ animationDelay: `${60 + i * 60}ms` }}>
-                <Link
-                  href={`/g/${g.id}`}
-                  className="group panel flex items-center gap-4 p-5 transition duration-300 ease-snap hover:bg-surface-2 active:scale-[0.99] sm:p-7"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-2xl font-bold tracking-tight sm:text-4xl">
-                      {g.name}
-                    </span>
-                    {g.memberCount != null && (
-                      <span className="mt-1 block text-muted">멤버 {g.memberCount}명</span>
-                    )}
-                  </span>
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent transition duration-300 ease-snap group-hover:translate-x-1">
-                    <ArrowRightIcon size={22} />
-                  </span>
-                </Link>
+              <li key={g.id} className="rise" style={{ animationDelay: `${120 + i * 70}ms` }}>
+                <GroupCard group={g} />
               </li>
             ))}
           </ul>
@@ -149,5 +143,29 @@ export default function HomePage() {
         <AdSlot />
       </div>
     </div>
+  );
+}
+
+/** 마우스를 올리면 카드가 떠오르고, 화살표 배지가 청록으로 번지며 화살표가 움직인다 */
+function GroupCard({ group }: { group: Group }) {
+  const { ref, triggerProps } = useIconHover();
+  return (
+    <Link
+      href={`/g/${group.id}`}
+      {...triggerProps}
+      className="group panel flex items-center gap-4 p-5 transition-[translate,box-shadow,border-color] duration-500 ease-expo hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg active:scale-[0.99] sm:p-7"
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-2xl font-bold tracking-tight sm:text-4xl">
+          {group.name}
+        </span>
+        {group.memberCount != null && (
+          <span className="mt-1 block text-muted">멤버 {group.memberCount}명</span>
+        )}
+      </span>
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-on-accent/15 bg-accent text-on-accent transition-[background-color,color,scale] duration-500 ease-expo group-hover:scale-110 group-hover:bg-brand group-hover:text-on-brand">
+        <ArrowRightIcon ref={ref} size={22} />
+      </span>
+    </Link>
   );
 }

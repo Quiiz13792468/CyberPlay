@@ -1,28 +1,43 @@
 @import "tailwindcss";
 
-/* 색 토큰: 바탕 하나, 잉크 하나, 강조 하나. 면 구분은 선 대신 톤 차이로 한다. */
+/* 색 토큰: 짙은 청록(brand) + 라임(accent). Tween UI 팔레트에서 가져왔다.
+   면은 흰 카드 + 얇은 선 + 얕은 그림자로 바탕과 분명히 갈라 놓는다. */
 :root {
   color-scheme: light;
-  --ground: #efefeb;
+  --ground: #f1f0e9;
   --surface: #ffffff;
-  --surface-2: #e4e4df;
-  --ink: #121211;
-  --muted: #6a6a64;
-  --accent: #c4f03a;
-  --on-accent: #121211;
+  --surface-2: #f4f3ee;
+  --line: rgb(4 54 58 / 0.12);
+  --ink: #0d1b1c;
+  --muted: #5d6b6a;
+  --brand: #045f64;
+  --on-brand: #c6f56f;
+  --accent: #c6f56f;
+  --on-accent: #04363a;
   --danger: #d6342c;
+  --bloom: var(--accent);
+  --bloom-ink: var(--on-accent);
+  --shadow: 0 1px 1px rgb(16 24 40 / 0.06), 0 2px 6px -2px rgb(16 24 40 / 0.08);
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --snap: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --ground: #0d0d0c;
-    --surface: #181817;
-    --surface-2: #252523;
-    --ink: #f1f1ec;
-    --muted: #93938b;
+    --ground: #081012;
+    --surface: #0f1b1d;
+    --surface-2: #152426;
+    --line: rgb(198 245 111 / 0.1);
+    --ink: #edf3ee;
+    --muted: #8da09c;
+    --brand: #c6f56f;
+    --on-brand: #04363a;
     --danger: #ff6a5f;
+    --bloom: #f4f8ef;
+    --bloom-ink: #04363a;
+    --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px -12px rgb(0 0 0 / 0.6);
   }
 }
 
@@ -30,12 +45,17 @@
   --color-ground: var(--ground);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
   --ease-snap: var(--ease);
+  --ease-expo: var(--expo);
+  --shadow-card: var(--shadow);
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
     "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
@@ -53,32 +73,100 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 
 @layer components {
+  /* 행동 버튼은 모서리 12px, 선택용 칩은 완전한 알약 모양으로 모양부터 구분한다 */
   .btn {
-    @apply inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition duration-300 ease-snap active:scale-[0.96] disabled:pointer-events-none disabled:opacity-40;
+    @apply relative isolate inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl border px-4 text-sm font-semibold whitespace-nowrap transition-[color,background-color,border-color,box-shadow,scale] duration-300 ease-snap select-none active:scale-[0.96] disabled:pointer-events-none disabled:opacity-40;
   }
   .btn-primary {
-    @apply bg-ink text-ground hover:opacity-85;
+    @apply border-transparent bg-brand text-on-brand shadow-card;
   }
   .btn-accent {
-    @apply bg-accent text-on-accent hover:brightness-95;
+    @apply border-on-accent/15 bg-accent text-on-accent shadow-card;
   }
   .btn-soft {
-    @apply bg-surface-2 text-ink hover:brightness-95;
+    @apply border-line bg-surface text-ink shadow-card hover:border-ink/30;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent text-muted hover:bg-surface-2 hover:text-ink;
   }
   .btn-icon {
-    @apply px-2.5;
+    @apply w-11 px-0;
+  }
+  .chip {
+    @apply inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold transition-[color,background-color,border-color,scale] duration-300 ease-snap select-none hover:border-ink/30 active:scale-[0.95];
+  }
+  .chip[aria-pressed="true"] {
+    @apply border-brand bg-brand text-on-brand;
   }
   .field {
-    @apply w-full rounded-2xl bg-surface-2 px-4 py-3 text-base text-ink transition outline-none placeholder:text-muted focus:ring-2 focus:ring-ink focus-visible:outline-none;
+    @apply w-full rounded-xl border border-line bg-surface-2 px-4 py-3 text-base text-ink transition outline-none placeholder:text-muted focus:border-brand focus:bg-surface focus:ring-4 focus:ring-brand/15 focus-visible:outline-none;
   }
   .panel {
-    @apply rounded-[28px] bg-surface;
+    @apply rounded-[24px] border border-line bg-surface shadow-card;
   }
+}
+
+/* 꽃 피듯 번지는 배경 (Tween UI Dot Bloom). 버튼 안 첫 요소로 <span class="bloom"> */
+.bloom {
+  position: absolute;
+  z-index: -1;
+  left: 1.25rem;
+  top: 50%;
+  width: calc(200% + 100px);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  translate: -50% -50%;
+  scale: 0;
+  pointer-events: none;
+  transition: scale 0.65s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.btn-primary .bloom {
+  background: var(--bloom);
+}
+.btn-accent .bloom {
+  background: #045f64;
+}
+.btn-soft .bloom {
+  background: var(--surface-2);
+}
+
+/* 라벨이 위로 굴러 같은 글자로 바뀐다 (Tween UI Slide Arrow / Focus Frame) */
+.roll {
+  display: block;
+  height: 1.25rem;
+  overflow: hidden;
+  line-height: 1.25rem;
+}
+.roll > span {
+  display: block;
+  transition: translate 0.55s var(--expo);
+}
+
+@media (hover: hover) {
+  .btn:hover .bloom {
+    scale: 1;
+  }
+  .btn-primary:hover {
+    color: var(--bloom-ink);
+  }
+  .btn-accent:hover {
+    color: #c6f56f;
+  }
+  .btn:hover .roll > span,
+  .group:hover .roll > span {
+    translate: 0 -100%;
+  }
+}
+.btn:focus-visible .bloom {
+  scale: 1;
+}
+.btn-primary:focus-visible {
+  color: var(--bloom-ink);
 }
 
 .no-scrollbar {
@@ -96,14 +184,15 @@ dialog.sheet {
   max-width: 30rem;
   max-height: 92dvh;
   border-radius: 28px 28px 0 0;
+  border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
   padding: 0;
   transition:
-    translate 0.45s var(--ease),
+    translate 0.5s var(--expo),
     opacity 0.3s var(--ease),
-    overlay 0.45s allow-discrete,
-    display 0.45s allow-discrete;
+    overlay 0.5s allow-discrete,
+    display 0.5s allow-discrete;
   translate: 0 100%;
 }
 dialog.sheet[open] {
@@ -118,37 +207,50 @@ dialog.sheet[open] {
   dialog.sheet {
     margin: auto;
     border-radius: 28px;
-    translate: 0 24px;
+    translate: 0 32px;
+    scale: 0.97;
     opacity: 0;
+    transition:
+      translate 0.5s var(--expo),
+      scale 0.5s var(--expo),
+      opacity 0.3s var(--ease),
+      overlay 0.5s allow-discrete,
+      display 0.5s allow-discrete;
   }
   dialog.sheet[open] {
     translate: 0 0;
+    scale: 1;
     opacity: 1;
   }
   @starting-style {
     dialog.sheet[open] {
-      translate: 0 24px;
+      translate: 0 32px;
+      scale: 0.97;
       opacity: 0;
     }
   }
 }
 dialog.sheet::backdrop {
-  background: rgb(0 0 0 / 0);
+  background: rgb(4 20 22 / 0);
+  backdrop-filter: blur(0);
   transition:
     background 0.3s var(--ease),
-    overlay 0.45s allow-discrete,
-    display 0.45s allow-discrete;
+    backdrop-filter 0.3s var(--ease),
+    overlay 0.5s allow-discrete,
+    display 0.5s allow-discrete;
 }
 dialog.sheet[open]::backdrop {
-  background: rgb(0 0 0 / 0.45);
+  background: rgb(4 20 22 / 0.5);
+  backdrop-filter: blur(3px);
 }
 @starting-style {
   dialog.sheet[open]::backdrop {
-    background: rgb(0 0 0 / 0);
+    background: rgb(4 20 22 / 0);
+    backdrop-filter: blur(0);
   }
 }
 
-/* 등장: 섹션 안 요소가 차례로 떠오른다 */
+/* 등장: 아래에서 떠오른다 */
 @keyframes rise {
   from {
     opacity: 0;
@@ -156,7 +258,55 @@ dialog.sheet[open]::backdrop {
   }
 }
 .rise {
-  animation: rise 0.6s var(--ease) both;
+  animation: rise 0.6s var(--expo) both;
+}
+
+/* 제목 줄이 가림막 아래에서 솟아오른다 (Tween UI Wordmark Reveal 느낌) */
+@keyframes reveal {
+  from {
+    translate: 0 105%;
+  }
+}
+.reveal {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.reveal > span {
+  display: block;
+  animation: reveal 0.9s var(--expo) both;
+}
+
+/* 달 넘김: --dir 방향에서 밀려 들어온다 */
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--dir, 1) * 28px) 0;
+  }
+}
+.slide-in {
+  animation: slide-in 0.5s var(--expo) both;
+}
+
+/* 배지가 튀어나온다 */
+@keyframes pop {
+  0% {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+.pop {
+  animation: pop 0.5s var(--snap) both;
+}
+
+/* 오늘 표시가 천천히 숨 쉰다 */
+@keyframes breathe {
+  50% {
+    box-shadow: 0 0 0 5px rgb(198 245 111 / 0.45);
+  }
+}
+.breathe {
+  animation: breathe 2.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -166,6 +316,7 @@ dialog.sheet[open]::backdrop {
   dialog.sheet,
   dialog.sheet::backdrop {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

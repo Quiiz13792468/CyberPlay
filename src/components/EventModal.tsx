@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { dateHeading, formatTime, fromDateKey, weekOf, WEEKDAYS } from "@/lib/dates";
 import type { Game, GameEvent } from "@/types/planner";
+import { Button } from "./IconButton";
 import Sheet from "./Sheet";
 
 const NEW_GAME = "__new__";
@@ -124,8 +125,6 @@ export default function EventModal({
     }
   };
 
-  const chip = (active: boolean) => `btn ${active ? "btn-primary" : "btn-soft"}`;
-
   return (
     <Sheet
       title={event ? "일정 고치기" : "게임할 수 있어요"}
@@ -141,7 +140,7 @@ export default function EventModal({
                 key={g.id}
                 type="button"
                 aria-pressed={gameId === g.id}
-                className={chip(gameId === g.id)}
+                className="chip"
                 onClick={() => setGameId(g.id)}
               >
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: g.color }} />
@@ -151,7 +150,7 @@ export default function EventModal({
             <button
               type="button"
               aria-pressed={gameId === NEW_GAME}
-              className={chip(gameId === NEW_GAME)}
+              className="chip border-dashed"
               onClick={() => setGameId(NEW_GAME)}
             >
               + 새 게임
@@ -180,7 +179,7 @@ export default function EventModal({
                   key={label}
                   type="button"
                   aria-pressed={preset === label}
-                  className={chip(preset === label)}
+                  className="chip"
                   onClick={() => setPreset(label)}
                 >
                   {label}
@@ -228,8 +227,10 @@ export default function EventModal({
                     type="button"
                     aria-pressed={on}
                     onClick={() => toggleDate(key)}
-                    className={`flex flex-col items-center rounded-2xl py-2 transition duration-300 ease-snap active:scale-95 ${
-                      on ? "bg-accent text-on-accent" : "bg-surface-2 text-ink"
+                    className={`flex cursor-pointer flex-col items-center rounded-xl border py-2 transition-[background-color,border-color,scale] duration-300 ease-snap active:scale-90 ${
+                      on
+                        ? "border-brand bg-brand text-on-brand"
+                        : "border-line bg-surface-2 text-ink hover:border-ink/30"
                     }`}
                   >
                     <span className="text-xs">{WEEKDAYS[d.getDay()]}</span>
@@ -253,17 +254,17 @@ export default function EventModal({
               type="button"
               onClick={handleDelete}
               disabled={busy}
-              className={`btn ${confirmDelete ? "bg-danger text-white" : "btn-soft text-danger"}`}
+              className={`btn ${confirmDelete ? "border-transparent bg-danger text-white" : "btn-soft text-danger"}`}
             >
               {confirmDelete ? "한 번 더 누르면 삭제" : "삭제"}
             </button>
           )}
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-soft ml-auto">
+          <Button onClick={onClose} disabled={busy} className="ml-auto">
             닫기
-          </button>
-          <button type="submit" disabled={busy} className="btn btn-accent px-6">
+          </Button>
+          <Button type="submit" variant="primary" disabled={busy} className="px-6">
             {busy ? "저장 중" : event ? "저장" : dates.length > 1 ? `${dates.length}일 올리기` : "올리기"}
-          </button>
+          </Button>
         </div>
       </form>
     </Sheet>

@@ -1,10 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@animateicons/react/lucide";
 import { toDateKey, WEEKDAYS } from "@/lib/dates";
 import { groupByGame } from "@/lib/match";
 import type { GameEvent } from "@/types/planner";
-import IconButton from "./IconButton";
+import IconButton, { Button } from "./IconButton";
 
 interface Props {
   year: number;
@@ -33,20 +34,26 @@ export default function Calendar({
   onToday,
 }: Props) {
   const todayKey = toDateKey(new Date());
+  // 달 넘김 방향: 다음 달이면 오른쪽에서, 이전 달이면 왼쪽에서 밀려 들어온다
+  const [dir, setDir] = useState(1);
+  const go = (d: number, fn: () => void) => () => {
+    setDir(d);
+    fn();
+  };
 
   return (
     <section className="panel p-3 sm:p-5" aria-label={`${year}년 ${month + 1}월 달력`}>
       <div className="mb-4 flex items-end justify-between gap-3 px-1">
-        <h2 className="text-4xl leading-none font-bold tracking-tight sm:text-6xl">
-          {month + 1}월
-          <span className="ml-2 text-lg font-semibold text-muted sm:text-2xl">{year}</span>
+        <h2 className="reveal text-4xl leading-none font-bold tracking-tight sm:text-6xl">
+          <span key={`${year}-${month}`}>
+            {month + 1}월
+            <span className="ml-2 text-lg font-semibold text-muted sm:text-2xl">{year}</span>
+          </span>
         </h2>
         <div className="flex gap-1.5">
-          <IconButton icon={ChevronLeftIcon} aria-label="이전 달" onClick={onPrev} />
-          <button type="button" className="btn btn-soft" onClick={onToday}>
-            오늘
-          </button>
-          <IconButton icon={ChevronRightIcon} aria-label="다음 달" onClick={onNext} />
+          <IconButton icon={ChevronLeftIcon} aria-label="이전 달" onClick={go(-1, onPrev)} />
+          <Button onClick={go(1, onToday)}>오늘</Button>
+          <IconButton icon={ChevronRightIcon} aria-label="다음 달" onClick={go(1, onNext)} />
         </div>
       </div>
 
@@ -58,7 +65,11 @@ export default function Calendar({
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-1">
+      <div
+        key={`${year}-${month}`}
+        className="slide-in grid grid-cols-7 gap-1"
+        style={{ "--dir": dir } as React.CSSProperties}
+      >
         {cells.map((cell) => {
           const key = toDateKey(cell);
           const inMonth = cell.getMonth() === month;
@@ -74,20 +85,24 @@ export default function Calendar({
               onClick={() => onSelectDate(key)}
               aria-pressed={isSelected}
               aria-label={`${cell.getMonth() + 1}월 ${cell.getDate()}일, 일정 ${slots.length}개`}
-              className={`group relative flex min-h-16 flex-col items-stretch rounded-2xl p-1.5 text-left transition duration-300 ease-snap active:scale-[0.97] sm:min-h-32 sm:p-2 ${
-                inMonth ? "bg-surface-2/60 hover:bg-surface-2" : "opacity-35 hover:opacity-60"
-              } ${isSelected ? "ring-2 ring-ink" : ""}`}
+              className={`group relative flex min-h-16 cursor-pointer flex-col items-stretch rounded-2xl border p-1.5 text-left transition-[background-color,border-color,box-shadow,scale,opacity] duration-300 ease-snap active:scale-[0.96] sm:min-h-32 sm:p-2 ${
+                isSelected
+                  ? "border-brand bg-surface shadow-card ring-4 ring-brand/15"
+                  : inMonth
+                    ? "border-transparent bg-surface-2 hover:border-line hover:bg-surface hover:shadow-card"
+                    : "border-transparent opacity-35 hover:opacity-70"
+              }`}
             >
               <span className="flex items-center justify-between">
                 <span
                   className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-sm font-semibold sm:h-8 sm:min-w-8 sm:text-base ${
-                    isToday ? "bg-ink text-ground" : cell.getDay() === 0 ? "text-danger" : ""
+                    isToday ? "breathe bg-brand text-on-brand" : cell.getDay() === 0 ? "text-danger" : ""
                   }`}
                 >
                   {cell.getDate()}
                 </span>
                 {best >= 2 && (
-                  <span className="hidden rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-on-accent sm:inline">
+                  <span className="pop hidden rounded-full border border-on-accent/15 bg-accent px-2 py-0.5 text-xs font-bold text-on-accent sm:inline">
                     {best}명
                   </span>
                 )}
@@ -130,7 +145,7 @@ export default function Calendar({
                 </span>
               )}
               {best >= 2 && (
-                <span className="absolute inset-x-2 bottom-1 h-[3px] rounded-full bg-accent sm:hidden" />
+                <span className="pop absolute inset-x-2 bottom-1 h-[3px] rounded-full bg-brand sm:hidden" />
               )}
             </button>
           );
