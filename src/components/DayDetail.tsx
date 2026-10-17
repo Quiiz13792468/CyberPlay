@@ -35,7 +35,7 @@ export default function DayDetail({ dateKey, holiday, events, memberId, onAdd, o
 
   return (
     <section className="panel p-5 sm:p-6" aria-live="polite">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h3 className="reveal text-xl font-bold tracking-tight whitespace-nowrap">
           <span key={dateKey}>{dateHeading(dateKey)}</span>
         </h3>

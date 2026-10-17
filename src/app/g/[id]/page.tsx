@@ -164,11 +164,11 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="mx-auto min-h-dvh max-w-[1600px] px-3 pb-28 sm:px-6 lg:pb-12">
-      <header className="flex items-center gap-2 py-4">
+      <header className="flex flex-wrap items-center gap-2 py-4 sm:flex-nowrap">
         <Link href="/" className="btn btn-soft btn-icon" aria-label="내 모임으로">
           <ChevronLeftIcon size={18} />
         </Link>
-        <h1 className="reveal min-w-0 flex-1 text-xl font-bold tracking-tight sm:text-3xl">
+        <h1 className="reveal min-w-0 flex-1 max-sm:basis-[calc(100%-3.25rem)] text-xl font-bold tracking-tight sm:text-3xl">
           <span className="truncate">{group.name}</span>
         </h1>
         <IconButton icon={UsersIcon} aria-label="멤버" onClick={() => setShowMembers(true)} />
@@ -184,8 +184,8 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
 
       <GameFilter games={games} value={filter} onChange={setFilter} counts={counts} />
 
-      <div className="mt-3 grid gap-3 min-[1600px]:grid-cols-[1fr_380px] min-[1600px]:items-start">
-        <div>
+      <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 min-[1600px]:grid-cols-[minmax(0,1fr)_380px] min-[1600px]:items-start">
+        <div className="min-w-0">
           <Calendar
             year={cursor.year}
             month={cursor.month}
@@ -205,7 +205,7 @@ export default function GroupPlannerPage({ params }: { params: Promise<{ id: str
           )}
         </div>
 
-        <aside className="grid gap-3 lg:grid-cols-2 lg:items-start min-[1600px]:flex min-[1600px]:flex-col min-[1600px]:sticky min-[1600px]:top-4">
+        <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2 lg:max-[1599px]:items-start min-[1600px]:flex min-[1600px]:flex-col min-[1600px]:sticky min-[1600px]:top-4">
           <DayDetail
             dateKey={selectedDate}
             holiday={holidays[selectedDate]}
