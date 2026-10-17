@@ -100,8 +100,14 @@ export default function Calendar({
             >
               <span className="flex items-center justify-between">
                 <span
-                  className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-sm font-semibold sm:h-8 sm:min-w-8 sm:text-base ${
-                    isToday ? "breathe bg-brand text-on-brand" : cell.getDay() === 0 || holiday ? "text-danger" : ""
+                  className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-0 text-sm font-semibold sm:h-8 sm:min-w-8 sm:px-1 sm:text-base ${
+                    isToday
+                      ? cell.getDay() === 0 || holiday
+                        ? "breathe bg-surface text-danger"
+                        : "breathe bg-brand text-on-brand"
+                      : cell.getDay() === 0 || holiday
+                        ? "text-danger"
+                        : ""
                   }`}
                 >
                   {cell.getDate()}

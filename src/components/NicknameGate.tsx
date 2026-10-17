@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { isValidPin } from "@/lib/pin";
 import { Button } from "./IconButton";
+import UsageStats from "./UsageStats";
 
 interface Props {
   onSubmit: (name: string, pin: string) => Promise<unknown>;
@@ -105,6 +106,9 @@ export default function NicknameGate({ onSubmit, subtitle }: Props) {
           {busy ? "확인 중" : "시작하기"}
         </Button>
       </form>
+      <div className="lg:col-span-2">
+        <UsageStats />
+      </div>
     </main>
   );
 }

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useIconHover } from "@animateicons/react";
 import { ArrowRightIcon, PlusIcon, UsersIcon } from "@animateicons/react/lucide";
 import AdSlot from "@/components/AdSlot";
+import UsageStats from "@/components/UsageStats";
 import IconButton from "@/components/IconButton";
 import NicknameGate from "@/components/NicknameGate";
 import ProfileButton from "@/components/ProfileButton";
@@ -127,6 +128,8 @@ export default function HomePage() {
           </ul>
         )}
       </section>
+
+      <UsageStats />
 
       <div className="mt-10">
         <AdSlot />
