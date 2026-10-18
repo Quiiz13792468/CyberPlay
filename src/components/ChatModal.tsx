@@ -83,11 +83,11 @@ export default function ChatModal({ groupId, groupName, member, onClose }: Props
   let lastDay = "";
 
   return (
-    <Sheet title="채팅" subtitle={`${groupName} 멤버끼리만 보여요`} onClose={onClose}>
-      <div className="mt-4 flex h-[58dvh] flex-col">
+    <Sheet title="채팅" subtitle={`${groupName} 멤버끼리만 보여요`} onClose={onClose} tall closeIcon>
+      <div className="mt-4 flex min-h-0 flex-1 flex-col sm:h-[68dvh] sm:flex-none">
         <div
           ref={listRef}
-          className="flex-1 overflow-y-auto pr-1"
+          className="flex-1 overflow-y-auto overscroll-contain pr-1"
           aria-live="polite"
           onScroll={(e) => {
             const el = e.currentTarget;

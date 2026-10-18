@@ -130,8 +130,12 @@ export default function EventModal({
       title={event ? "일정 고치기" : "게임할 수 있어요"}
       subtitle={dateHeading(dateKey)}
       onClose={onClose}
+      tall
     >
-      <form onSubmit={handleSubmit} className="stagger mt-6 flex flex-col gap-6">
+      <form
+        onSubmit={handleSubmit}
+        className="stagger mt-6 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain pr-1.5 pb-1.5"
+      >
         <fieldset>
           <legend className="mb-2 font-semibold">어떤 게임</legend>
           <div className="flex flex-wrap gap-2">
@@ -227,14 +231,14 @@ export default function EventModal({
                     type="button"
                     aria-pressed={on}
                     onClick={() => toggleDate(key)}
-                    className={`flex cursor-pointer flex-col items-center wob py-2 transition-[background-color,border-color,scale] duration-300 ease-snap active:scale-90 ${
+                    className={`flex cursor-pointer flex-col items-center wob py-2.5 transition-[background-color,border-color,scale] duration-300 ease-snap active:scale-90 ${
                       on
                         ? "border-pencil bg-hl text-on-hl"
                         : "border-line bg-surface-2 text-ink hover:border-ink/30"
                     }`}
                   >
-                    <span className="text-xs">{WEEKDAYS[d.getDay()]}</span>
-                    <span className="text-lg font-bold">{d.getDate()}</span>
+                    <span className="text-base font-bold">{WEEKDAYS[d.getDay()]}</span>
+                    <span className="text-3xl leading-tight font-bold">{d.getDate()}</span>
                   </button>
                 );
               })}
@@ -248,7 +252,7 @@ export default function EventModal({
           </p>
         )}
 
-        <div className="flex gap-2">
+        <div className="mt-auto flex gap-2">
           {event && onDelete && (
             <button
               type="button"

@@ -480,6 +480,27 @@ dialog.sheet {
     border-radius: 26px 34px 24px 30px / 32px 24px 34px 26px;
   }
 }
+/* 모바일에서 높이를 꽉 채우는 시트(채팅, 일정 등록). PC는 가운데 창 그대로 */
+@media (max-width: 639px) {
+  dialog.sheet.sheet-tall {
+    height: 100dvh;
+    max-height: 100dvh;
+    max-width: none;
+    border-width: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* 시트가 열려 있으면 뒤 페이지는 터치로 스크롤되지 않는다(채팅 목록 끝에서 달력이 딸려 움직이던 문제) */
+dialog {
+  overscroll-behavior: contain;
+}
+@media (pointer: coarse) {
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
 
 /* 버튼: 눌러서 붙이는 스티커. 누르면 그림자 쪽으로 쑥 들어간다 */
 .btn-primary {

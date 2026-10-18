@@ -8,6 +8,7 @@ import { ArrowRightIcon, PlusIcon, UsersIcon } from "@animateicons/react/lucide"
 import AdSlot from "@/components/AdSlot";
 import UsageStats from "@/components/UsageStats";
 import IconButton from "@/components/IconButton";
+import MyCalendar from "@/components/MyCalendar";
 import NicknameGate from "@/components/NicknameGate";
 import ProfileButton from "@/components/ProfileButton";
 import ProfileModal from "@/components/ProfileModal";
@@ -106,6 +107,12 @@ export default function HomePage() {
         </form>
       </section>
 
+      {groups.length > 0 && (
+        <div className="rise mt-6">
+          <MyCalendar memberId={member.id} groups={groups} />
+        </div>
+      )}
+
       <section className="mt-8" aria-label="내 모임">
         {loading ? (
           <ul className="grid grid-cols-2 gap-3" aria-hidden>
@@ -157,7 +164,7 @@ function GroupCard({ group }: { group: Group }) {
       className="group panel flex h-full items-center gap-3 p-4 transition-[translate,box-shadow,border-color] duration-500 ease-expo hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg active:scale-[0.99] sm:gap-4 sm:p-6"
     >
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-xl font-bold tracking-tight sm:text-3xl">
+        <span className="line-clamp-2 block break-keep text-xl leading-tight font-bold tracking-tight sm:text-3xl">
           {group.name}
         </span>
         {group.memberCount != null && (

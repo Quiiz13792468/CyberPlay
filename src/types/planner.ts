@@ -32,6 +32,16 @@ export interface GameEvent {
   game: Game;
 }
 
+/** 홈 통합 달력용. 내가 올린 일정 하나와 그 일정이 속한 모임 */
+export interface MyEvent {
+  id: string;
+  group_id: string;
+  date: string;
+  start_time: string | null;
+  end_time: string | null;
+  game: Game;
+}
+
 export interface EventInput {
   group_id: string;
   member_id: string;
